@@ -83,13 +83,18 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
+| consulter la catalogue public | x | x | x | x |
 | Authentification | … | x | x | x |
 | Liste des utilisateurs| … | x | x | x |
 | Gestion des utilisateurs | … | … | x | x |
 | CRUD livre | … | x | x | x |
-| Gestion emprunt | … | x | x | … |
+| Gestion emprunt | … | x | x | x |
 | CRUD users | … | … | x | x |
 | gestion des roles | … | … | … | x |
+| voir le tableau de bord | … | … | x | x |
+| modifier profil et mot de passe | … | x | x | x |
+| gerer les comptes | … | … | … | x |
+| consulter le journal , la corbeiile | … | … | … | x |
 
 **Pistes de recherche traitées :**
 
@@ -101,9 +106,9 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
@@ -152,10 +157,10 @@
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -178,7 +183,11 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/26 | 2h | choix du contexte bibliotheque,creation du depot git partage, installation du squelette FligthPHP,mis en place des regles de travail | aucun | aucun |
+| 07/12/26 | 2h | mis en place des droits par role de chaque roles du gestion  | verification des fonctions manquantes et correction des actions mal donnee par des roles qui ne devrait pas ou devrait faire une action | visualisation du projet un peeu floue | 
+| 07/12/26 | +3h  | creation maquette et userflow des pages du bibliotheque et choix du design | validation du mis en page par la binome | beaucoup de travail pour peu de temps | 
+| 07/12/26 | 1h | conception du base de donnee | modification ou adaptation selon le projet voulu et les fonctionnalites necessaiers | … | 
+| … | … | … | … | … | 
 
 ---
 
