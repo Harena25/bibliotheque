@@ -7,13 +7,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Harena25 |
+| ETU 1 (numéro étudiant du membre 1) | ETU003940 |
+| Membre 2 (nom, prénom) | Giovann1-ui |
+| ETU 2 (numéro étudiant du membre 2) | ETU004055 |
+| Contexte choisi (gargote, papeterie, autre) | bibliotheque |
+| Nom du projet | bibliotheque |
+| Adresse du dépôt Git | https://github.com/Harena25/bibliotheque |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -23,9 +23,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07/12/26 |
+| 2 | Environnement installé | Terminé | 07/12/26 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
@@ -37,44 +37,45 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** giovanni a installer le framework et Harena a initialiser la repo git
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Mise en place du regle de travail
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : PHP 8.2.12)
+- [x] Composer installé (version : 2.9.5)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Environnement different windows/ubuntu
 
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
-…
+- navigateur: get/post 
+- Route appelle le cotroller en fonction de l'url et le controller se charge de traiter la requette 
+- Reponse est envoyer depuis controller vers la page concernee 
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
@@ -82,7 +83,13 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Authentification | … | x | x | x |
+| Liste des utilisateurs| … | x | x | x |
+| Gestion des utilisateurs | … | … | x | x |
+| CRUD livre | … | x | x | x |
+| Gestion emprunt | … | x | x | … |
+| CRUD users | … | … | x | x |
+| gestion des roles | … | … | … | x |
 
 **Pistes de recherche traitées :**
 
