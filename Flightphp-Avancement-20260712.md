@@ -276,6 +276,10 @@ Une ligne par séance de travail.
 | 07/12/26 | 2h | mis en place des droits par role de chaque roles du gestion  | verification des fonctions manquantes et correction des actions mal donnee par des roles qui ne devrait pas ou devrait faire une action | visualisation du projet un peeu floue | 
 | 07/12/26 | +3h  | creation maquette et userflow des pages du bibliotheque et choix du design | validation du mis en page par la binome | beaucoup de travail pour peu de temps | 
 | 07/12/26 | 1h | conception du base de donnee | modification ou adaptation selon le projet voulu et les fonctionnalites necessaiers | … | 
+| 08/12/26 | 1h30 | correction du conception  | … | … | 
+| 08/12/26 | 1h30 | creation template des pages affichees | configuration des routes | le groupage et securisation des routes |
+| … | … | … | … | … |
+| … | … | … | … | … |
 | … | … | … | … | … | 
 
 ---
