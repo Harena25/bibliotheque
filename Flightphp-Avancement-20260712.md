@@ -27,7 +27,7 @@
 | 2 | Environnement installé | Terminé | 07/12/26 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
@@ -107,17 +107,18 @@
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Entite retenue : personne, client, utilisateur, role, livre, livre_categorie, categorie, emprunt, emprunt_details
+Choix important : on a creer une table personne qui stocke les infos de base et la table utilisateur contient une cle etrangere de personne, et de meme pour client. La table utilisateur est dedie aux employes et n'a pas de role VISITEUR, le role VISITEUR sert uniquement a explorer et rechercher dans le catalogue pour les users non connecte c a d le client
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** utilite du role visiteur
 
 ---
 
