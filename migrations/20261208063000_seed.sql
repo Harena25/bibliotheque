@@ -45,12 +45,12 @@ INSERT INTO categorie (id, nom) VALUES
     (4, 'Roman');
 
 -- 6. Livres
-INSERT INTO livre (id, titre, auteur, date_publication, genre, date_creation, date_modification) VALUES
-    (1, 'Clean Code', 'Robert C. Martin', '2008-08-01', 'Technique', '2026-01-15 11:00:00', '2026-01-15 11:00:00'),
-    (2, 'Dune', 'Frank Herbert', '1965-08-01', 'Science-Fiction', '2026-01-16 11:30:00', '2026-01-16 11:30:00'),
-    (3, 'Sapiens', 'Yuval Noah Harari', '2011-01-01', 'Essai', '2026-01-18 13:00:00', '2026-01-18 13:00:00'),
-    (4, 'Les Miserables', 'Victor Hugo', '1862-01-01', 'Classique', '2026-01-20 15:10:00', '2026-01-20 15:10:00'),
-    (5, 'Designing Data-Intensive Applications', 'Martin Kleppmann', '2017-03-16', 'Technique', '2026-01-22 17:00:00', '2026-01-22 17:00:00');
+INSERT INTO livre (id, titre, auteur, date_publication, quantite, date_creation, date_modification) VALUES
+    (1, 'Clean Code', 'Robert C. Martin', '2008-08-01', 5, '2026-01-15 11:00:00', '2026-01-15 11:00:00'),
+    (2, 'Dune', 'Frank Herbert', '1965-08-01', 3, '2026-01-16 11:30:00', '2026-01-16 11:30:00'),
+    (3, 'Sapiens', 'Yuval Noah Harari', '2011-01-01', 7, '2026-01-18 13:00:00', '2026-01-18 13:00:00'),
+    (4, 'Les Miserables', 'Victor Hugo', '1862-01-01', 4, '2026-01-20 15:10:00', '2026-01-20 15:10:00'),
+    (5, 'Designing Data-Intensive Applications', 'Martin Kleppmann', '2017-03-16', 6, '2026-01-22 17:00:00', '2026-01-22 17:00:00');
 
 -- 7. Associations livre_categorie (plusieurs catégories possibles par livre)
 INSERT INTO livre_categorie (id_livre, id_categorie) VALUES
@@ -62,9 +62,9 @@ INSERT INTO livre_categorie (id_livre, id_categorie) VALUES
     (5, 1);
 
 -- 8. Emprunts
-INSERT INTO emprunt (id, date_creation, date_modification) VALUES
-    (1, '2026-03-01 09:00:00', '2026-03-01 09:00:00'),
-    (2, '2026-03-05 14:15:00', '2026-03-05 14:15:00');
+INSERT INTO emprunt (id, date_creation, date_modification, date_retour_max, date_retour) VALUES
+    (1, '2026-03-01 09:00:00', '2026-03-01 09:00:00', '2026-03-15 09:00:00', NULL),
+    (2, '2026-03-05 14:15:00', '2026-03-05 14:15:00', '2026-03-19 14:15:00', NULL);
 
 -- 9. Details des emprunts
 INSERT INTO emprunt_details (id, id_emprunt, id_livre) VALUES

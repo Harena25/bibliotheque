@@ -1,12 +1,12 @@
 -- SQLITE
--- personne(id, nom, prenom, email, mot_de_passe, date_creation, date_modification)
+-- personne(id, nom, prenom, email, date_creation, date_modification)
 -- client(id, id_personne, date_creation, date_modification)
--- utilisateur(id, id_personne, id_role, date_creation, date_modification)
+-- utilisateur(id, id_personne, id_role, mot_de_passe, date_creation, date_modification)
 -- role(id, nom)
--- livre(id, titre, auteur, date_publication, genre, date_creation, date_modification)
+-- livre(id, titre, auteur, date_publication, quantite, date_creation, date_modification)
 -- livre_categorie(id_livre, id_categorie)
 -- categorie(id, nom)
--- emprunt(id, date_creation, date_modification)
+-- emprunt(id, date_creation, date_modification, date_retour_max, date_retour)
 -- emprunt_details(id, id_emprunt, id_livre)
 
 CREATE TABLE IF NOT EXISTS personne (
@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS livre (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     titre TEXT NOT NULL,
     auteur TEXT NOT NULL,
+    quantite INTEGER NOT NULL,
     date_publication TEXT,
-    genre TEXT,
     date_creation TEXT,
     date_modification TEXT
 );
@@ -68,7 +68,9 @@ CREATE TABLE IF NOT EXISTS livre_categorie (
 CREATE TABLE IF NOT EXISTS emprunt (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date_creation TEXT,
-    date_modification TEXT
+    date_modification TEXT,
+    date_retour_max TEXT,
+    date_retour TEXT
 );
 
 CREATE TABLE IF NOT EXISTS emprunt_details (
