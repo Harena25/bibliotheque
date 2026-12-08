@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FlightPHP Skeleton{% endblock %}</title>
-    <style nonce="{{ csp_nonce }}">
+    <title><?= $this->section('title', 'FlightPHP Skeleton') ?></title>
+    <style nonce="<?= $e($csp_nonce) ?>">
         :root {
             --bg: #0f1419;
             --panel: #1a2332;
@@ -54,19 +54,19 @@
             font-size: 0.9em;
         }
     </style>
-    {% block head %}{% endblock %}
+    <?= $this->section('head') ?>
 </head>
 <body>
     <header>
         <div class="brand">FlightPHP</div>
         <nav>
-            <a href="{{ base_url }}">Home</a>
-            <a href="{{ base_url }}posts">Posts</a>
-            <a href="{{ base_url }}api/posts">API</a>
+            <a href="<?= $e($base_url) ?>">Home</a>
+            <a href="<?= $e($base_url) ?>posts">Posts</a>
+            <a href="<?= $e($base_url) ?>api/posts">API</a>
         </nav>
     </header>
     <main>
-        {% block body %}{% endblock %}
+        <?= $this->section('content') ?>
     </main>
 </body>
 </html>

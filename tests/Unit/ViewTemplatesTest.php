@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Utils\View;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Smoke test: every page template renders (with its mock defaults) without
+ * warnings/notices and produces a full HTML document.
+ */
+class ViewTemplatesTest extends TestCase
+{
+    /**
+     * @return array<string, array{string, array<string, mixed>}>
+     */
+    public static function pages(): array
+    {
+        $post = new \stdClass();
+        $post->id = 3;
+        $post->title = 'Hello <b>';
+        $post->content = 'Body';
+        $post->created_at = '2026-12-08';
+
+        return [
+            'welcome' => ['welcome', ['message' => 'Hi', 'env' => 'testing', 'debug' => true]],
+            'posts/index' => ['posts/index', ['posts' => [$post]]],
+            'posts/index empty' => ['posts/index', ['posts' => []]],
+            'posts/show' => ['posts/show', ['post' => $post]],
+            'auth/login' => ['auth/login', ['error' => 'Identifiants invalides']],
+            'auth/forgot' => ['auth/forgot', ['success' => 'Envoyé']],
+            'auth/register' => ['auth/register', ['errors' => ['email' => 'Invalide']]],
+            'home/index' => ['home/index', []],
+            'dashboard/index' => ['dashboard/index', []],
+            'adherents/index' => ['adherents/index', []],
+            'adherents/show' => ['adherents/show', []],
+            'adherents/form' => ['adherents/form', []],
+            'adherents/form edit' => ['adherents/form', ['member' => ['last_name' => 'Rakoto']]],
+            'livres/index' => ['livres/index', []],
+            'livres/index empty' => ['livres/index', ['books' => [], 'filters' => ['q' => 'zzz']]],
+            'categories/index' => ['categories/index', []],
+            'emprunts/index' => ['emprunts/index', []],
+            'emprunts/new' => ['emprunts/new', []],
+            'catalogue/index' => ['catalogue/index', []],
+            'profil/index' => ['profil/index', []],
+            'admin/comptes' => ['admin/comptes', []],
+            'admin/corbeille' => ['admin/corbeille', []],
+            'admin/journal' => ['admin/journal', []],
+            'errors/403' => ['errors/403', []],
+            'errors/404' => ['errors/404', []],
+        ];
+    }
+
+    /**
+     * @dataProvider pages
+     * @param array<string, mixed> $data
+     */
+    public function testPageRenders(string $template, array $data): void
+    {
+        $warnings = [];
+        set_error_handler(static function (int $no, string $str) use (&$warnings): bool {
+            $warnings[] = $str;
+            return true;
+        });
+
+        try {
+            $view = new View(__DIR__ . '/../../app/views', [
+                'csp_nonce' => 'nonce123',
+                'app_env' => 'testing',
+                'base_url' => '/',
+            ]);
+            $html = $view->render($template, $data);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings);
+        $this->assertStringContainsString('<!DOCTYPE html>', $html);
+        $this->assertStringContainsString('</html>', $html);
+        $this->assertStringNotContainsString('<?', $html);
+    }
+
+    public function testEscapesUserData(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+        $html = $view->render('adherents/index', [
+            'members' => [['id' => 1, 'name' => '<img src=x onerror=alert(1)>', 'email' => 'a@b.c', 'phone' => '1', 'loans' => 0, 'joined' => '01/01/2025']],
+        ]);
+
+        $this->assertStringNotContainsString('<img src=x', $html);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $html);
+    }
+
+    public function testBackOfficeLayoutDependsOnRoleAndActiveMenu(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+
+        $staff = $view->render('livres/index', ['current_user' => ['name' => 'A', 'initials' => 'A', 'role' => 'gestionnaire']]);
+        $this->assertStringContainsString('Tableau de bord', $staff);
+        $this->assertStringContainsString('href="/livres" class="active"', $staff);
+        $this->assertStringNotContainsString('admin/comptes', $staff);
+
+        $user = $view->render('livres/index', ['current_user' => ['name' => 'U', 'initials' => 'U', 'role' => 'utilisateur']]);
+        $this->assertStringNotContainsString('Tableau de bord', $user);
+        $this->assertStringNotContainsString('Nouveau livre', $user);
+
+        $admin = $view->render('admin/comptes', []);
+        $this->assertStringContainsString('admin/comptes" class="active"', $admin);
+    }
+
+    public function testNonceIsAppliedToScript(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'abc', 'app_env' => 'testing', 'base_url' => '/']);
+        $this->assertStringContainsString('<script nonce="abc"', $view->render('auth/login'));
+    }
+}
