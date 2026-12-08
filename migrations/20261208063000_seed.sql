@@ -16,20 +16,20 @@ INSERT INTO role (id, nom) VALUES
     (4, 'VISITEUR');
 
 -- 2. Personnes (utilisateurs staff + clients)
-INSERT INTO personne (id, nom, prenom, email, mot_de_passe, date_creation, date_modification) VALUES
-    (1, 'Rakoto', 'Andry', 'andry.rakoto@biblio.mg', '$2y$10$examplehashadmin01', '2026-01-10 08:00:00', '2026-01-10 08:00:00'),
-    (2, 'Rabe', 'Miora', 'miora.rabe@biblio.mg', '$2y$10$examplehashbiblio02', '2026-01-12 09:15:00', '2026-01-12 09:15:00'),
-    (3, 'Randria', 'Hery', 'hery.randria@mail.mg', '$2y$10$examplehashclient03', '2026-02-01 10:30:00', '2026-02-01 10:30:00'),
-    (4, 'Razafy', 'Soa', 'soa.razafy@mail.mg', '$2y$10$examplehashclient04', '2026-02-05 14:20:00', '2026-02-05 14:20:00'),
-    (5, 'Andrian', 'Tiana', 'tiana.andrian@mail.mg', '$2y$10$examplehashclient05', '2026-02-14 16:45:00', '2026-02-14 16:45:00');
+INSERT INTO personne (id, nom, prenom, email, date_creation, date_modification) VALUES
+    (1, 'Rakoto', 'Andry', 'andry.rakoto@biblio.mg', '2026-01-10 08:00:00', '2026-01-10 08:00:00'),
+    (2, 'Rabe', 'Miora', 'miora.rabe@biblio.mg', '2026-01-12 09:15:00', '2026-01-12 09:15:00'),
+    (3, 'Randria', 'Hery', 'hery.randria@mail.mg', '2026-02-01 10:30:00', '2026-02-01 10:30:00'),
+    (4, 'Razafy', 'Soa', 'soa.razafy@mail.mg', '2026-02-05 14:20:00', '2026-02-05 14:20:00'),
+    (5, 'Andrian', 'Tiana', 'tiana.andrian@mail.mg', '2026-02-14 16:45:00', '2026-02-14 16:45:00');
 
 -- 3. Utilisateurs (liés aux personnes 1 et 2)
-INSERT INTO utilisateur (id, id_personne, id_role, date_creation, date_modification) VALUES
-    (1, 1, 1, '2026-01-10 08:05:00', '2026-01-10 08:05:00'),
-    (2, 2, 2, '2026-01-12 09:20:00', '2026-01-12 09:20:00'),
-    (3, 3, 3, '2026-02-01 10:40:00', '2026-02-01 10:40:00'),
-    (4, 4, 3, '2026-02-05 14:30:00', '2026-02-05 14:30:00'),
-    (5, 5, 3, '2026-02-14 16:55:00', '2026-02-14 16:55:00');
+INSERT INTO utilisateur (id, id_personne, id_role, mot_de_passe, date_creation, date_modification) VALUES
+    (1, 1, 1, '1234', '2026-01-10 08:05:00', '2026-01-10 08:05:00'),
+    (2, 2, 2, '1234', '2026-01-12 09:20:00', '2026-01-12 09:20:00'),
+    (3, 3, 3, '1234', '2026-02-01 10:40:00', '2026-02-01 10:40:00'),
+    (4, 4, 3, '1234', '2026-02-05 14:30:00', '2026-02-05 14:30:00'),
+    (5, 5, 3, '1234', '2026-02-14 16:55:00', '2026-02-14 16:55:00');
 
 -- 4. Clients (liés aux personnes 3, 4 et 5)
 INSERT INTO client (id, id_personne, date_creation, date_modification) VALUES

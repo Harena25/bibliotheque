@@ -1,6 +1,6 @@
--- personne(id, nom, prenom, email, mot_de_passe, date_creation, date_modification)
+-- personne(id, nom, prenom, email, date_creation, date_modification)
 -- client(id, id_personne, date_creation, date_modification)
--- utilisateur(id, id_personne, id_role, date_creation, date_modification)
+-- utilisateur(id, id_personne, id_role, mot_de_passe, date_creation, date_modification)
 -- role(id, nom)
 -- livre(id, titre, auteur, date_publication, genre, date_creation, date_modification)
 -- livre_categorie(id_livre, id_categorie)
