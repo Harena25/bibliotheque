@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS personne (
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
-    mot_de_passe TEXT NOT NULL,
     date_creation TEXT,
     date_modification TEXT
 );
@@ -31,6 +30,7 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_personne INTEGER NOT NULL,
     id_role INTEGER NOT NULL,
+    mot_de_passe TEXT NOT NULL,
     date_creation TEXT,
     date_modification TEXT,
     FOREIGN KEY (id_personne) REFERENCES personne(id),

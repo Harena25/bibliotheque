@@ -124,6 +124,7 @@ Choix important : on a creer une table personne qui stocke les infos de base et 
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
+## **CLIENT**
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [ ] | … | … |
@@ -134,6 +135,7 @@ Choix important : on a creer une table personne qui stocke les infos de base et 
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
+## ****
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
 …
