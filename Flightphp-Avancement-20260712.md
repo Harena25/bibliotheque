@@ -135,7 +135,93 @@ Choix important : on a creer une table personne qui stocke les infos de base et 
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
-## ****
+## **Utilisateur**
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+
+# **Livre**
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+
+# **Emprunt**
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+| Emprunter                              | [ ]    | …  | …  |
+| Retourner                                       | [ ]      | …   | …   |
+
+# **EmpruntDetail
+Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+
+# **Categorie**
+Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+
+# **LivreCategorie**
+Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | …
+
+# **Personne**
+Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | …
+
+# **Role**
+Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | …
+
+
+
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
 …
