@@ -38,6 +38,12 @@ class ViewTemplatesTest extends TestCase
             'adherents/show' => ['adherents/show', []],
             'adherents/form' => ['adherents/form', []],
             'adherents/form edit' => ['adherents/form', ['member' => ['last_name' => 'Rakoto']]],
+            'utilisateurs/index' => ['utilisateurs/index', ['liste' => []]],
+            'utilisateurs/show' => ['utilisateurs/show', ['utilisateur' => ['id' => 1, 'id_personne' => 2, 'id_role' => 1]]],
+            'utilisateurs/404' => ['utilisateurs/404', []],
+            'utilisateurs/form' => ['utilisateurs/form', []],
+            'utilisateurs/edit' => ['utilisateurs/edit', ['utilisateur' => ['id' => 1, 'id_personne' => 2, 'id_role' => 1]]],
+            'utilisateurs/delete' => ['utilisateurs/delete', ['utilisateur' => ['id' => 1]]],
             'livres/index' => ['livres/index', []],
             'livres/index empty' => ['livres/index', ['books' => [], 'filters' => ['q' => 'zzz']]],
             'categories/index' => ['categories/index', []],
@@ -91,6 +97,12 @@ class ViewTemplatesTest extends TestCase
 
         $this->assertStringNotContainsString('<img src=x', $html);
         $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $html);
+
+        $html = $view->render('utilisateurs/index', [
+            'liste' => [['id' => 1, 'id_personne' => '<img src=x>', 'id_role' => 1]],
+        ]);
+        $this->assertStringNotContainsString('<img src=x>', $html);
+        $this->assertStringContainsString('&lt;img src=x&gt;', $html);
     }
 
     public function testBackOfficeLayoutDependsOnRoleAndActiveMenu(): void
