@@ -138,8 +138,9 @@ Choix important : on a creer une table personne qui stocke les infos de base et 
 ## **Utilisateur**
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 10/12/26 | ETU 2 |
-| Pagination | [ ] | … | … |
+| Liste | [x] | 09/12/26 | ETU 2 |
+| Pagination | [x] | 10/12/26 | ETU 2 |
+| Filtre           | [ ]    | …         | …      |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
 | Formulaire de création avec validation côté serveur | [ ] | … | … |

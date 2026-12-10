@@ -8,6 +8,7 @@ use PDO;
 class UtilisateurModel extends \flight\ActiveRecord
 {
     private $db;
+    public $limiteListeParPage = 2;
 
     public function __construct($db)
     {
@@ -46,16 +47,31 @@ class UtilisateurModel extends \flight\ActiveRecord
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Récupère tous les utilisateurs.
-     *
-     * @return array
-     */
-    public function getAll()
+    public function findAllPagination($page): array
     {
-        $stmt = $this->db->prepare("SELECT * FROM Membres");
+        $debut = 2;
+        $debutDonnee = (int)($page - 1) * $debut;
+
+        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
+            FROM utilisateur
+            JOIN role ON utilisateur.id_role = role.id
+            JOIN personne ON utilisateur.id_personne = personne.id
+            LIMIT :limite OFFSET :debutDonnee;
+        ");
+        print("Page : " . $page . " | Début Donnée : " . ($debutDonnee * $page) . "\n");
+        $stmt->bindValue(':limite', (int) $this->limiteListeParPage, PDO::PARAM_INT);
+        $stmt->bindValue(':debutDonnee', (int)($debutDonnee), PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }    
+
+    public function getNombrePageMax(): int {
+        $totalUtilisateurs = count($this->findAll());
+        $val = (int) $totalUtilisateurs / $this->limiteListeParPage;
+        if ($totalUtilisateurs % $this->limiteListeParPage !== 0) {
+            $val++;
+        }
+        return (int) $val;
     }
 
     // public function getAllUsersNotSelf($selfId)

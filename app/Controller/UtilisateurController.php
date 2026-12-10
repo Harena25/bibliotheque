@@ -34,14 +34,19 @@ class UtilisateurController
 
     public function lister(): void
     {
+        // get les parametre GET
+        $page = $_GET['page'] ?? 1;
         $utilisateurModel = new UtilisateurModel(Flight::db());
-        $liste = $utilisateurModel->findAll();
+        $liste = $utilisateurModel->findAllPagination($page);
+        $totalListe = count($utilisateurModel->findAll());
 
         $this->app->render('utilisateurs/index', [
             'message' => 'You are gonna do great things!',
             'env' => $this->config->env(),
             'debug' => $this->config->isDebug(),
             'liste' => $liste,
+            'totalListe' => $totalListe,
+            'nombrePageMax' => $utilisateurModel->getNombrePageMax(),
         ]);
         // print("Hello World !");
     }

@@ -16,12 +16,18 @@ use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config) {
+$router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/hello', [HelloController::class, 'index']);
 
     $router->group('/utilisateurs', function (Router $router) {
         $router->get('/', [UtilisateurController::class, 'lister']);
+    });
+
+    $router->get('/test', function () use ($app) {
+        $app->render('adherents/index', [
+            'message' => 'You are gonna do great things!',
+        ]);
     });
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
