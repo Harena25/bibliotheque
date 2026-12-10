@@ -25,6 +25,19 @@ class UtilisateurModel
     //     return $this->db->lastInsertId();
     // }
 
+    public function findById($id): array {
+        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
+
+            FROM utilisateur
+            JOIN role ON utilisateur.id_role = role.id
+            JOIN personne ON utilisateur.id_personne = personne.id
+            WHERE utilisateur.id = :id
+        ");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
     public function findAll(): array
     {
         $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*

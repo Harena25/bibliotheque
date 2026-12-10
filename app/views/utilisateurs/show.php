@@ -1,4 +1,8 @@
 <?php
+$base_url = $base_url ?? '';
+$e = $e ?? function ($string) { return htmlspecialchars($string, ENT_QUOTES, 'UTF-8'); };
+
+// donnee chargee
 $utilisateur = $utilisateur ?? [];
 $id = $utilisateur['id'] ?? '';
 $this->layout('layouts/app', ['active' => 'comptes']);
@@ -18,7 +22,9 @@ $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>utilisateurs">U
     <dl class="kv">
         <div><dt>ID utilisateur</dt><dd><?= $e($id) ?></dd></div>
         <div><dt>ID personne</dt><dd><?= $e($utilisateur['id_personne'] ?? '') ?></dd></div>
-        <div><dt>ID rôle</dt><dd><?= $e($utilisateur['id_role'] ?? '') ?></dd></div>
+        <div><dt>Nom et Prenom</dt><dd><?= $e($utilisateur['nom'] ?? '') ?> <?= $e($utilisateur['prenom'] ?? '') ?></dd></div>
+        <div><dt>Email</dt><dd><?= $e($utilisateur['email'] ?? '') ?></dd></div>
+        <div><dt>Rôle</dt><dd><?= $e($utilisateur['nom_role'] ?? '') ?></dd></div>
         <div><dt>Date de création</dt><dd><?= $e($utilisateur['date_creation'] ?? '') ?></dd></div>
         <div><dt>Dernière modification</dt><dd><?= $e($utilisateur['date_modification'] ?? '') ?></dd></div>
     </dl>

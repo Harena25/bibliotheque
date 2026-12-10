@@ -22,10 +22,11 @@ $router->group('', function (Router $router) use ($config, $app) {
 
     $router->group('/utilisateurs', function (Router $router) {
         $router->get('/', [UtilisateurController::class, 'lister']);
+        $router->get('/@id', [UtilisateurController::class, 'getDetails']);
     });
 
     $router->get('/test', function () use ($app) {
-        $app->render('adherents/index', [
+        $app->render('utilisateurs/show', [
             'message' => 'You are gonna do great things!',
         ]);
     });

@@ -59,6 +59,15 @@ class UtilisateurController
             'nombrePageMax' => $utilisateurModel->getNombrePageMaxFiltree($recherche, $role, $trieAlphabetique),
             'listeRole' => $listeRole,
         ]);
-        // print("Hello World !");
+    }
+
+    public function getDetails($id) {
+        $utilisateurModel = new UtilisateurModel(Flight::db());
+        $utilisateur = $utilisateurModel->findById($id);
+
+        $this->app->render('utilisateurs/show', [
+            'utilisateur' => $utilisateur,
+        ]);
+
     }
 }
