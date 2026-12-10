@@ -1,10 +1,18 @@
 <?php
-$liste = $liste ?? [];
-$totalListe = $totalListe ?? 0;
 $base_url = $base_url ?? '';
 $e = $e ?? function ($str) { return htmlspecialchars((string) $str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+
+// Donnee chargee
 $page = $_GET['page'] ?? 1;
+$liste = $liste ?? [];
+$totalListe = $totalListe ?? 0;
 $nombrePageMax = $nombrePageMax ?? 1;
+$listeRole = $listeRole ?? [];
+
+// FILTRE
+$recherche = $_GET['recherche'] ?? '';
+$role = $_GET['role'] ?? '';
+$trieAlphabetique = $_GET['trieAlphabetique'] ?? '';
 
 $this->layout('layouts/app', ['active' => 'comptes']);
 $this->start('title'); ?>Utilisateurs<?php $this->stop();
@@ -14,6 +22,33 @@ $this->start('crumbs'); ?>Accueil / Utilisateurs<?php $this->stop();
     <div><h1>Utilisateurs</h1><p><?= $e($totalListe) ?> utilisateur(s)</p></div>
     <a class="btn btn-primary" href="<?= $e($base_url) ?>utilisateurs/nouveau">Nouvel utilisateur</a>
 </div>
+
+<!-- Version HTML équivalente : -->
+<form class="filters" method="get" action="/utilisateurs">
+    <div class="field grow">
+        <label for="recherche">Rechercher</label>
+        <input class="input" id="recherche" name="recherche" value="<?= $recherche ?>" placeholder="Nom, e-mail ou téléphone">
+    </div>
+    <div class="field">
+        <label for="f-status">Role</label>
+        <select class="select" id="f-status" name="role">
+            <option value="TOUS" <?= $role === 'TOUS' ? 'selected' : '' ?>>TOUS</option>
+            <?php foreach ($listeRole as $lRole) { ?>
+                <option value="<?= $lRole['nom'] ?>" <?= $role === $lRole['nom'] ? 'selected' : '' ?>><?= $lRole['nom'] ?></option>
+            <?php } ?>
+        </select>
+    </div>
+    <div class="field">
+        <label for="f-sort">Trier par</label>
+        <select class="select" id="f-sort" name="trieAlphabetique">
+            <option value="A-Z" <?= $trieAlphabetique === 'A-Z' ? 'selected' : '' ?>>Nom (A → Z)</option>
+            <option value="Z-A" <?= $trieAlphabetique === 'Z-A' ? 'selected' : '' ?>>Nom (Z → A)</option>
+        </select>
+    </div>
+    <button class="btn" type="submit">Filtrer</button>
+    <a class="btn btn-link" href="/utilisateurs">Réinitialiser</a>
+</form>
+
 <div class="table-wrap">
     <table>
         <thead>
@@ -46,14 +81,14 @@ $this->start('crumbs'); ?>Accueil / Utilisateurs<?php $this->stop();
         <div class="pager">
             <span>Page actuelle : <?= $page ?> sur <?= $nombrePageMax ?></span>
             <ul>
-                <?php if ($page > 1): ?> <li><a href="?page=<?= $page - 1 ?>">Précédent</a></li>
+                <?php if ($page > 1): ?> <li><a href="?page=<?= $page - 1 ?>&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">Précédent</a></li>
                 <?php endif; ?>
-                <li><a href="?page=1">1</a></li>
+                <li><a href="?page=1&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">1</a></li>
                 <!-- <li><a href="?page=2">2</a></li>
-                <li><a href="?page=3">3</a></li> -->
+                <li><a href="?page=3&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">3</a></li> -->
                 <li><span class="pg">…</span></li>
-                <li><a href="?page=<?= $nombrePageMax ?>"><?= $nombrePageMax ?></a></li>
-                <?php if ($page < $nombrePageMax): ?><li><a href="?page=<?= $page + 1 ?>">Suivant</a></li><?php endif; ?>
+                <li><a href="?page=<?= $nombrePageMax ?>&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>"><?= $nombrePageMax ?></a></li>
+                <?php if ($page < $nombrePageMax): ?><li><a href="?page=<?= $page + 1 ?>&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">Suivant</a></li><?php endif; ?>
             </ul>
         </div>
 <?php endif; ?>

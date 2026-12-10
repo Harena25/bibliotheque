@@ -140,7 +140,7 @@ Choix important : on a creer une table personne qui stocke les infos de base et 
 |---|---|---|---|
 | Liste | [x] | 09/12/26 | ETU 2 |
 | Pagination | [x] | 10/12/26 | ETU 2 |
-| Filtre           | [ ]    | …         | …      |
+| Filtre           | [x]    | 10/12/26         | ETU 2      |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
 | Formulaire de création avec validation côté serveur | [ ] | … | … |

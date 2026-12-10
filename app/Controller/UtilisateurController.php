@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\RoleModel;
 use App\Model\UtilisateurModel;
 use App\Utils\Config;
 use Flight;
@@ -36,9 +37,18 @@ class UtilisateurController
     {
         // get les parametre GET
         $page = $_GET['page'] ?? 1;
+
         $utilisateurModel = new UtilisateurModel(Flight::db());
-        $liste = $utilisateurModel->findAllPagination($page);
-        $totalListe = count($utilisateurModel->findAll());
+        $roleModel = new RoleModel(Flight::db());
+
+        $recherche = $_GET['recherche'] ?? '';
+        $role = $_GET['role'] ?? '';
+        $trieAlphabetique = $_GET['trieAlphabetique'] ?? '';
+
+        $liste = $utilisateurModel->findAllPaginationFiltree($page, $recherche, $role, $trieAlphabetique);
+        $totalListe = count($utilisateurModel->findAllFiltree($recherche, $role, $trieAlphabetique));
+
+        $listeRole = $roleModel->findAll();
 
         $this->app->render('utilisateurs/index', [
             'message' => 'You are gonna do great things!',
@@ -46,7 +56,8 @@ class UtilisateurController
             'debug' => $this->config->isDebug(),
             'liste' => $liste,
             'totalListe' => $totalListe,
-            'nombrePageMax' => $utilisateurModel->getNombrePageMax(),
+            'nombrePageMax' => $utilisateurModel->getNombrePageMaxFiltree($recherche, $role, $trieAlphabetique),
+            'listeRole' => $listeRole,
         ]);
         // print("Hello World !");
     }

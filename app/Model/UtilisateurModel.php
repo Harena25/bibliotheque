@@ -5,15 +5,15 @@ use Flight;
 use Override;
 use PDO;
 
-class UtilisateurModel extends \flight\ActiveRecord
+class UtilisateurModel
 {
     private $db;
     public $limiteListeParPage = 2;
 
     public function __construct($db)
-    {
-        $this->db = $db;
-    }
+{
+    $this->db = $db;
+}
 
     // public function createUser($data)
     // {
@@ -25,17 +25,6 @@ class UtilisateurModel extends \flight\ActiveRecord
     //     return $this->db->lastInsertId();
     // }
 
-
-    // public function findByUsername($nom)
-    // {
-    //     $stmt = $this->db->prepare("SELECT * FROM Membres WHERE nom = :nom");
-    //     $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
-    //     $stmt->execute();
-
-    //     return $stmt->fetch(PDO::FETCH_ASSOC);
-    // }
-
-    #[Override]
     public function findAll(): array
     {
         $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
@@ -43,6 +32,34 @@ class UtilisateurModel extends \flight\ActiveRecord
             JOIN role ON utilisateur.id_role = role.id
             JOIN personne ON utilisateur.id_personne = personne.id
         ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findAllFiltree($recherche, $role, $trieAlphabetique): array
+    {
+        $query = "SELECT utilisateur.*, role.nom AS nom_role, personne.*
+            FROM utilisateur
+            JOIN role ON utilisateur.id_role = role.id
+            JOIN personne ON utilisateur.id_personne = personne.id
+            WHERE 1=1"; // Condition toujours vraie pour faciliter l'ajout de filtres
+
+        if (!empty($recherche)) {
+            $query .= " AND (personne.nom LIKE :recherche OR personne.prenom LIKE :recherche OR personne.email LIKE :recherche)";
+        }
+        if (!empty($role) && $role !== 'TOUS') {
+            $query .= " AND role.nom = :role";
+        }
+        if (!empty($trieAlphabetique)) {
+            $query .= " ORDER BY personne.nom " . ($trieAlphabetique === 'A-Z' ? 'ASC' : 'DESC');
+        }
+
+        $stmt = $this->db->prepare($query);
+
+        // $stmt->bindValue(':query', $query, PDO::PARAM_STR);
+        !empty($recherche) ? $stmt->bindValue(':recherche', '%' . $recherche . '%', PDO::PARAM_STR) : null;
+        !empty($role) && $role !== 'TOUS' ? $stmt->bindValue(':role', $role, PDO::PARAM_STR) : null;
+        // $trieAlphabetique != '' ? $stmt->bindValue(':trieAlphabetique', $trieAlphabetique, PDO::PARAM_STR) : null;
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -63,7 +80,42 @@ class UtilisateurModel extends \flight\ActiveRecord
         $stmt->bindValue(':debutDonnee', (int)($debutDonnee), PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }    
+    }
+    
+    public function findAllPaginationFiltree($page, $recherche, $role, $trieAlphabetique): array
+    {
+        $debut = 2;
+        $debutDonnee = (int)($page - 1) * $debut;
+        
+        // contruire la requete sans filtre
+        $query = "SELECT utilisateur.*, role.nom AS nom_role, personne.*
+            FROM utilisateur
+            JOIN role ON utilisateur.id_role = role.id
+            JOIN personne ON utilisateur.id_personne = personne.id
+            WHERE 1=1"; // Condition toujours vraie pour faciliter l'ajout de filtres
+
+        // ajouter les filtres
+        if (!empty($recherche)) {
+            $query .= " AND (personne.nom LIKE :recherche OR personne.prenom LIKE :recherche OR personne.email LIKE :recherche)";
+        }
+        if (!empty($role) && $role !== 'TOUS') {
+            $query .= " AND role.nom = :role";
+        }
+        if (!empty($trieAlphabetique)) {
+            $query .= " ORDER BY personne.nom " . ($trieAlphabetique === 'A-Z' ? 'ASC' : 'DESC');
+        }
+
+        $stmt = $this->db->prepare($query . "
+            LIMIT :limite OFFSET :debutDonnee;
+        ");
+
+        !empty($recherche) ? $stmt->bindValue(':recherche', '%' . $recherche . '%', PDO::PARAM_STR) : null;
+        !empty($role) && $role !== 'TOUS' ? $stmt->bindValue(':role', $role, PDO::PARAM_STR) : null;
+        $stmt->bindValue(':limite', (int) $this->limiteListeParPage, PDO::PARAM_INT);
+        $stmt->bindValue(':debutDonnee', (int)($debutDonnee), PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     public function getNombrePageMax(): int {
         $totalUtilisateurs = count($this->findAll());
@@ -74,43 +126,12 @@ class UtilisateurModel extends \flight\ActiveRecord
         return (int) $val;
     }
 
-    // public function getAllUsersNotSelf($selfId)
-    // {
-    //     $stmt = $this->db->prepare("SELECT * FROM Membres WHERE id != :selfId");
-    //     $stmt->bindValue(':selfId', (int) $selfId, PDO::PARAM_INT); 
-    //     $stmt->execute();
-    //     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    // }
-
-    // public function get_User_by_id($id)
-    // {
-    //     $stmt = $this->db->prepare("SELECT * FROM Membres WHERE id = :id");
-    //     $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
-    //     $stmt->execute();
-
-    //     return $stmt->fetch(PDO::FETCH_ASSOC);
-    // }
-    
-    // public function login($nom, $mot_de_passe)
-    // {
-    //     $stmt = $this->db->prepare("SELECT * FROM Membres WHERE nom = :nom AND mot_de_passe = :mot_de_passe");
-    //     $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
-    //     $stmt->bindValue(':mot_de_passe', $mot_de_passe, PDO::PARAM_STR);
-    //     $stmt->execute();
-
-    //     return $stmt->fetch(PDO::FETCH_ASSOC);
-    // }
-
-    // /**
-    //  * Met à jour un utilisateur
-    //  */
-    // public function updateUser($id, $data)
-    // {
-    //     $stmt = $this->db->prepare("UPDATE Membres SET nom = :nom WHERE id = :id");
-    //     $stmt->bindValue(':nom', $data['nom'], PDO::PARAM_STR);
-    //     $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
-    //     $stmt->execute();
-        
-    //     return $stmt->rowCount();
-    // }
+    public function getNombrePageMaxFiltree($recherche, $role, $trieAlphabetique): int {
+        $totalUtilisateurs = count($this->findAllFiltree($recherche, $role, $trieAlphabetique));
+        $val = (int) $totalUtilisateurs / $this->limiteListeParPage;
+        if ($totalUtilisateurs % $this->limiteListeParPage !== 0) {
+            $val++;
+        }
+        return (int) $val;
+    }
 }
