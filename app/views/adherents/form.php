@@ -1,5 +1,12 @@
 <?php
 /** Création / édition. Variables : member (édition), old {…}, errors {last_name,first_name,email,phone,card,joined,address}, action */
+/** Variables (fournies par AdherentController::index) : members [{id,name,email,phone,loans,joined}], total, filters {q,status,sort}, pagination */
+/**
+ * @var \App\Utils\View $this
+ * @var \Closure        $e
+ * @var string          $base_url
+ * @var array<int, array<string, mixed>> $members
+ */
 $editing = !empty($member);
 $errors = $errors ?? [];
 $old = $old ?? ($editing ? $member : []);

@@ -84,7 +84,7 @@ class Client extends ActiveRecord
 
         $rows = $this->pdo->fetchAll(
             'SELECT * FROM (' . self::BASE_SELECT . ') t' . $where
-            . ' ORDER BY ' . $order . ' LIMIT ? OFFSET ?',
+                . ' ORDER BY ' . $order . ' LIMIT ? OFFSET ?',
             array_merge($params, [$limit, $offset])
         );
 
@@ -118,5 +118,40 @@ class Client extends ActiveRecord
         }
 
         return [$where === [] ? '' : ' WHERE ' . implode(' AND ', $where), $params];
+    }
+
+    public function findDetail(int $id): ?array
+    {
+        $row = $this->pdo->fetchRow(
+            'SELECT C.id, P.nom, P.prenom, P.email, P.telephone, C.date_creation,
+                (SELECT COUNT(*) FROM emprunt E WHERE E.id_client = C.id) AS total,
+                (SELECT COUNT(*) FROM emprunt E WHERE E.id_client = C.id AND E.date_retour IS NULL AND E.date_retour_prevue < CURRENT_DATE) AS late
+                FROM client C
+                JOIN personne P ON C.id_personne = P.id
+                WHERE C.id = ?',
+            [$id]
+        );
+        $data = is_array($row) ? $row : ($row ? $row->getData() : null);
+
+        return $data === [] ? null : $data;
+    }
+
+    public function loans(int $id, bool $rendu): array
+    {
+        $rows = $this->pdo->fetchAll(
+            'SELECT e.id, l.titre, e.date_creation, e.date_retour_max, e.date_retour
+           FROM emprunt e
+           JOIN emprunt_details d ON d.id_emprunt = e.id
+           JOIN livre l ON l.id = d.id_livre
+          WHERE e.id_client = ? AND e.date_retour IS ' . ($rendu ? 'NOT NULL' : 'NULL') . '
+          ORDER BY e.date_creation DESC',
+            [$id]
+        );
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = is_array($row) ? $row : $row->getData();
+        }
+
+        return $out;
     }
 }

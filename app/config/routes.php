@@ -20,10 +20,15 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/hello', [HelloController::class, 'index']);
 
-    // Adhérents (clients) — nécessite la base
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/adherents', [AdherentController::class, 'index']);
-    }
+    $router->group('/adherents', function (Router $router) {
+        $router->get('', [AdherentController::class, 'index']);
+        $router->get('/nouveau', [AdherentController::class, 'create']);
+        $router->post('/nouveau', [AdherentController::class, 'store']);
+        $router->get('/@id:[0-9]+', [AdherentController::class, 'show']);
+        $router->get('/@id:[0-9]+/modifier', [AdherentController::class, 'edit']);
+        $router->post('/@id:[0-9]+/modifier', [AdherentController::class, 'update']);
+        $router->post('/@id:[0-9]+/supprimer', [AdherentController::class, 'delete']);
+    });
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
