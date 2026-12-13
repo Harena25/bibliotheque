@@ -10,6 +10,8 @@ use App\Utils\Config;
 use Flight;
 use flight\Engine;
 
+use function PHPUnit\Framework\isEmpty;
+
 /**
  * Welcome page controller — canonical controller example for the skeleton.
  *
@@ -65,9 +67,16 @@ class UtilisateurController
         $utilisateurModel = new UtilisateurModel(Flight::db());
         $utilisateur = $utilisateurModel->findById($id);
 
-        $this->app->render('utilisateurs/show', [
+        if (isEmpty($utilisateur)) {
+            $this->app->render('utilisateurs/404', [
+                'utilisateur' => $utilisateur,
+                'message' => "Cet utilisateur n'existe pas ou a été supprimé.",
+            ]);
+        } else {
+            $this->app->render('utilisateurs/show', [
             'utilisateur' => $utilisateur,
         ]);
+        }
 
     }
 }

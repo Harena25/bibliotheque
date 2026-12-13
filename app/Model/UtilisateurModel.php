@@ -25,7 +25,8 @@ class UtilisateurModel
     //     return $this->db->lastInsertId();
     // }
 
-    public function findById($id): array {
+    public function findById($id): array | bool {
+        $val = [];
         $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
 
             FROM utilisateur
@@ -35,7 +36,7 @@ class UtilisateurModel
         ");
         $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        return $val = $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
     public function findAll(): array

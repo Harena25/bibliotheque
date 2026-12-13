@@ -1,4 +1,7 @@
 <?php
+$base_url = $base_url ?? '';
+$e = $e ?? function ($str) { return htmlspecialchars((string) $str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+
 $this->layout('layouts/app', ['active' => 'comptes']);
 $this->start('title'); ?>Utilisateur introuvable<?php $this->stop();
 $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>utilisateurs">Utilisateurs</a> / Introuvable<?php $this->stop();

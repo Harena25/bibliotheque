@@ -26,7 +26,7 @@ $router->group('', function (Router $router) use ($config, $app) {
     });
 
     $router->get('/test', function () use ($app) {
-        $app->render('utilisateurs/show', [
+        $app->render('utilisateurs/404', [
             'message' => 'You are gonna do great things!',
         ]);
     });
