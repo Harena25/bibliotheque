@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AdherentController;
 use App\Controller\HomeController;
 use App\Controller\HelloController;
 use App\Controller\PostController;
@@ -29,6 +30,15 @@ $router->group('', function (Router $router) use ($config, $app) {
         $app->render('utilisateurs/404', [
             'message' => 'You are gonna do great things!',
         ]);
+    });
+    $router->group('/adherents', function (Router $router) {
+        $router->get('', [AdherentController::class, 'index']);
+        $router->get('/nouveau', [AdherentController::class, 'create']);
+        $router->post('/nouveau', [AdherentController::class, 'store']);
+        $router->get('/@id:[0-9]+', [AdherentController::class, 'show']);
+        $router->get('/@id:[0-9]+/modifier', [AdherentController::class, 'edit']);
+        $router->post('/@id:[0-9]+/modifier', [AdherentController::class, 'update']);
+        $router->post('/@id:[0-9]+/supprimer', [AdherentController::class, 'delete']);
     });
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.

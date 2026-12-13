@@ -1,5 +1,12 @@
 <?php
 /** Variables : member {id,name,number,joined,email,phone,address,card,total,late}, current_loans, history */
+/** Variables (fournies par AdherentController::index) : members [{id,name,email,phone,loans,joined}], total, filters {q,status,sort}, pagination */
+/**
+ * @var \App\Utils\View $this
+ * @var \Closure        $e
+ * @var string          $base_url
+ * @var array<int, array<string, mixed>> $members
+ */
 $member = $member ?? ['id' => 128, 'name' => 'Rakoto Jean', 'number' => 128, 'joined' => '14/03/2025', 'email' => 'rakoto.jean@mail.mg', 'phone' => '034 12 345 67', 'address' => 'Lot II A 45, Antananarivo', 'card' => 'ADH-2025-0128', 'total' => 14, 'late' => 1];
 $current_loans = $current_loans ?? [
     ['book' => 'Le Petit Prince', 'number' => 'EMP-0412', 'date' => '05/12/2026', 'due' => '19/12/2026'],

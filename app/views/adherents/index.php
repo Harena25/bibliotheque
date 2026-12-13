@@ -1,22 +1,22 @@
 <?php
-/** Variables : members [{id,name,email,phone,loans,joined}], total, filters {q,status,sort}, flash, pagination */
-$members = $members ?? [
-    ['id' => 1, 'name' => 'Andriamanana Lova', 'email' => 'lova.a@mail.mg', 'phone' => '034 11 222 33', 'loans' => 1, 'joined' => '02/02/2025'],
-    ['id' => 2, 'name' => 'Rabe Tiana', 'email' => 'tiana.rabe@mail.mg', 'phone' => '032 45 678 90', 'loans' => 0, 'joined' => '18/04/2025'],
-    ['id' => 128, 'name' => 'Rakoto Jean', 'email' => 'rakoto.jean@mail.mg', 'phone' => '034 12 345 67', 'loans' => 2, 'joined' => '14/03/2025'],
-    ['id' => 4, 'name' => 'Randria Faly', 'email' => 'faly.r@mail.mg', 'phone' => '033 98 765 43', 'loans' => 0, 'joined' => '09/06/2025'],
-    ['id' => 5, 'name' => 'Rasoa Mialy', 'email' => 'mialy.rasoa@mail.mg', 'phone' => '034 55 444 33', 'loans' => 1, 'joined' => '21/07/2025'],
-    ['id' => 6, 'name' => 'Razafy Hery', 'email' => 'hery.razafy@mail.mg', 'phone' => '032 10 203 04', 'loans' => 3, 'joined' => '30/08/2025'],
-    ['id' => 7, 'name' => 'Rova Nirina', 'email' => 'nirina.rova@mail.mg', 'phone' => '034 77 888 99', 'loans' => 0, 'joined' => '11/10/2025'],
-];
+/** Variables (fournies par AdherentController::index) : members [{id,name,email,phone,loans,joined}], total, filters {q,status,sort}, pagination */
+/**
+ * @var \App\Utils\View $this
+ * @var \Closure        $e
+ * @var string          $base_url
+ * @var array<int, array<string, mixed>> $members
+ */
+$members = $members ?? [];
 $filters = $filters ?? [];
+$total = $total ?? count($members);
+$sortLabels = ['name' => 'triés par nom', '-name' => 'triés par nom (Z → A)', '-joined' => 'les plus récents d\'abord'];
 $canDelete = in_array($current_user['role'] ?? 'gestionnaire', ['administrateur', 'gestionnaire'], true);
 $this->layout('layouts/app', ['active' => 'adherents']);
 $this->start('title'); ?>Adhérents<?php $this->stop();
 $this->start('crumbs'); ?>Accueil / Adhérents<?php $this->stop();
 ?>
     <div class="page-head">
-        <div><h1>Adhérents</h1><p><?= $e($total ?? 52) ?> adhérents · triés par nom</p></div>
+        <div><h1>Adhérents</h1><p><?= $e($total) ?> adhérent<?= $total > 1 ? 's' : '' ?> · <?= $e($sortLabels[$filters['sort'] ?? 'name'] ?? $sortLabels['name']) ?></p></div>
         <a class="btn btn-primary" href="<?= $e($base_url) ?>adherents/nouveau">Nouvel adhérent</a>
     </div>
     <form class="filters" method="get" action="<?= $e($base_url) ?>adherents">
@@ -40,9 +40,12 @@ $this->start('crumbs'); ?>Accueil / Adhérents<?php $this->stop();
                 </td>
             </tr>
         <?php endforeach; ?>
+        <?php if (!$members): ?>
+            <tr><td colspan="6" class="muted">Aucun adhérent ne correspond à votre recherche.</td></tr>
+        <?php endif; ?>
         </tbody>
     </table></div>
-    <?= $this->ui('pager', ['p' => $pagination ?? ['from' => 1, 'to' => 7, 'total' => 52, 'noun' => 'adhérents', 'pages' => 6, 'current' => 1]]) ?>
+    <?= $this->ui('pager', ['p' => $pagination ?? ['from' => $total > 0 ? 1 : 0, 'to' => count($members), 'total' => $total, 'noun' => 'adhérents', 'pages' => 1, 'current' => 1]]) ?>
 <?php $this->start('modals'); ?>
     <?php if ($canDelete): ?>
     <div class="backdrop" id="modal-delete" hidden role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
