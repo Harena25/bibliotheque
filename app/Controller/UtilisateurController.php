@@ -79,6 +79,86 @@ class UtilisateurController
         }
     }
 
+    public function update($id)
+    {
+        // get utilisateur existant
+        $utilisateurModel = new UtilisateurModel(Flight::db());
+        $utilisateur = $utilisateurModel->findById($id);
+
+        $errors = [];
+
+        // si existe, on update
+        if (!$utilisateur) {
+            $this->app->render('utilisateurs/404', [
+                'message' => "Cet utilisateur n'existe pas ou a été supprimé.",
+            ]);
+        } else {
+            // on prepare les data
+            $data = [
+                'id_utilisateur' => $_POST['id_utilisateur'] ?? '',
+                'id_personne' => $_POST['id_personne'] ?? '',
+                'id_role' => $_POST['id_role'] ?? '',
+                'mot_de_passe' => $_POST['mot_de_passe'] === '' ? $utilisateur['mot_de_passe'] : $_POST['mot_de_passe'],
+                'nom' => $_POST['nom'] ?? '',
+                'prenom' => $_POST['prenom'] ?? '',
+                'email' => $_POST['email'] ?? '',
+            ];
+
+            // on verifie les erreurs
+            foreach ($data as $key => $value) {
+                if ($key === 'mot_de_passe' && !empty($value) && strlen($value) < 8) {
+                    $errors[$key] = 'Le mot de passe doit contenir au moins 8 caractères.';
+                }
+                if (empty($value) && $key !== 'mot_de_passe') {
+                    $errors[$key] = ucfirst(str_replace('_', ' ', $key)) . ' est requis.';
+                }
+            }
+
+            // si y a erreur, on redirige vers le form avec les erreurs
+            if (!empty($errors)) {
+                // on redirige
+                $this->app->render('utilisateurs/edit', [
+                    'utilisateur' => $utilisateur,
+                    'listeRole' => (new RoleModel(Flight::db()))->findAll(),
+                    'old' => $data,
+                    'errors' => $errors,
+                ]);
+            } else {
+                // on update
+                $utilisateurModel->update($data);
+
+                // apres on va dans details
+                Flight::redirect('/utilisateurs/' . $id);
+
+            }
+        }
+    }
+
+    public function getEditForm($id)
+    {
+        // charger l'utilisateur
+        $utilisateurModel = new UtilisateurModel(Flight::db());
+        $utilisateur = $utilisateurModel->findById($id);
+
+        // verifier si user existant
+        if ($utilisateur) {
+            // charger les roles
+            $roleModel = new RoleModel(Flight::db());
+
+            $this->app->render('utilisateurs/edit', [
+                'utilisateur' => $utilisateur,
+                'listeRole' => $roleModel->findAll(),
+            ]);
+        } else {
+            $this->app->render('utilisateurs/404', [
+                'message' => "Cet utilisateur n'existe pas ou a été supprimé.",
+            ]);
+        }
+
+
+        // rediriger
+    }
+
 
     public function lister(): void
     {

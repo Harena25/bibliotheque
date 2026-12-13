@@ -26,6 +26,26 @@ class UtilisateurModel
         return $this->db->lastInsertId();
     }
 
+    public function update($data) {
+        // date aujourd'hui pour la modification
+        $data['date_modification'] = date('Y-m-d H:i:s');
+
+        $stmt = $this->db->prepare("UPDATE utilisateur SET id_role = :id_role, mot_de_passe = :mot_de_passe, date_modification = :date_modification WHERE id = :id_utilisateur");
+        $stmt->bindValue(':id_utilisateur', $data['id_utilisateur'], PDO::PARAM_STR);
+        $stmt->bindValue(':id_role', $data['id_role'], PDO::PARAM_STR);
+        $stmt->bindValue(':mot_de_passe', $data['mot_de_passe'], PDO::PARAM_STR);
+        $stmt->bindValue(':date_modification', $data['date_modification'], PDO::PARAM_STR);
+        $stmt->execute();
+
+        $stmt = $this->db->prepare("UPDATE personne SET date_modification = :date_modification, nom = :nom, prenom = :prenom, email = :email WHERE id = :id_personne");
+        $stmt->bindValue(':id_personne', $data['id_personne'], PDO::PARAM_STR);
+        $stmt->bindValue(':nom', $data['nom'], PDO::PARAM_STR);
+        $stmt->bindValue(':prenom', $data['prenom'], PDO::PARAM_STR);
+        $stmt->bindValue(':email', $data['email'], PDO::PARAM_STR);
+        $stmt->bindValue(':date_modification', $data['date_modification'], PDO::PARAM_STR);
+        $stmt->execute();
+    }
+
     public function findById($id) {
         $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
 

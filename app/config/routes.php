@@ -26,10 +26,12 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/nouveau', [UtilisateurController::class, 'getForm']);
         $router->post('/nouveau', [UtilisateurController::class, 'create']);
         $router->get('/@id', [UtilisateurController::class, 'getDetails']);
+        $router->get('/@id/modifier', [UtilisateurController::class, 'getEditForm']);
+        $router->post('/@id/modifier', [UtilisateurController::class, 'update']);
     });
 
     $router->get('/test', function () use ($app) {
-        $app->render('utilisateurs/form', [
+        $app->render('utilisateurs/edit', [
             'message' => 'You are gonna do great things!',
         ]);
     });
