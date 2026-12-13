@@ -8,7 +8,7 @@ $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>utilisateurs">U
 <div class="center-card"><div>
     <h1>Supprimer cet utilisateur ?</h1>
     <p>Cette action supprimera le compte n° <?= $e($id) ?>. Elle ne peut pas être annulée.</p>
-    <?php if (!empty($error)): ?><?= $this->ui('alert', ['kind' => 'error', 'text' => $error]) ?><?php endif; ?>
+    <?php if (!empty($error)): ?><div class="alert alert-error" role="alert"><strong>Erreur :</strong> <span><?= $e($error) ?></span></div><?php endif; ?>
     <form method="post" action="<?= $e($action ?? $base_url . 'utilisateurs/' . $id . '/supprimer') ?>">
         <input type="hidden" name="csrf_token" value="<?= $e($csrf_token ?? '') ?>">
         <div class="btns">

@@ -105,6 +105,32 @@ class ViewTemplatesTest extends TestCase
         $this->assertStringContainsString('&lt;img src=x&gt;', $html);
     }
 
+    public function testUtilisateurFormsRenderTheirFieldsAndEscapeValues(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+
+        $form = $view->render('utilisateurs/form', [
+            'listePersonne' => [['id' => 2, 'prenom' => '<img>', 'nom' => 'Nom']],
+            'listeRole' => [['id' => 1, 'nom' => 'Gestionnaire']],
+            'old' => ['id_personne' => 2, 'id_role' => 1],
+            'errors' => ['id_personne' => 'Sélection invalide'],
+        ]);
+        $this->assertStringContainsString('name="id_personne"', $form);
+        $this->assertStringContainsString('value="2" selected', $form);
+        $this->assertStringContainsString('&lt;img&gt; Nom', $form);
+        $this->assertStringContainsString('Sélection invalide', $form);
+        $this->assertStringNotContainsString('utilisateurs/_form', $form);
+
+        $edit = $view->render('utilisateurs/edit', [
+            'utilisateur' => ['id' => 7, 'id_personne' => 2, 'id_role' => 1],
+            'personnes' => [['id' => 2, 'prenom' => 'Jean', 'nom' => 'Rakoto']],
+            'roles' => [['id' => 1, 'nom' => 'Gestionnaire']],
+        ]);
+        $this->assertStringContainsString('action="/utilisateurs/7/modifier"', $edit);
+        $this->assertStringContainsString('Laissez vide pour conserver le mot de passe actuel.', $edit);
+        $this->assertStringNotContainsString('required autocomplete="new-password"', $edit);
+    }
+
     public function testBackOfficeLayoutDependsOnRoleAndActiveMenu(): void
     {
         $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);

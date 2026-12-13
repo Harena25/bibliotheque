@@ -23,11 +23,13 @@ $router->group('', function (Router $router) use ($config, $app) {
 
     $router->group('/utilisateurs', function (Router $router) {
         $router->get('/', [UtilisateurController::class, 'lister']);
+        $router->get('/nouveau', [UtilisateurController::class, 'getForm']);
+        $router->post('/nouveau', [UtilisateurController::class, 'create']);
         $router->get('/@id', [UtilisateurController::class, 'getDetails']);
     });
 
     $router->get('/test', function () use ($app) {
-        $app->render('utilisateurs/404', [
+        $app->render('utilisateurs/form', [
             'message' => 'You are gonna do great things!',
         ]);
     });

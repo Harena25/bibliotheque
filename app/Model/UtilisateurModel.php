@@ -15,19 +15,19 @@ class UtilisateurModel
     $this->db = $db;
 }
 
-    // public function createUser($data)
-    // {
-    //     $stmt = $this->db->prepare("INSERT INTO Membres (nom, mot_de_passe) VALUES (:nom, :mot_de_passe)");
-    //     $stmt->bindValue(':nom', $data['nom'], PDO::PARAM_STR);
-    //     $stmt->bindValue(':mot_de_passe', $data['mot_de_passe'], PDO::PARAM_STR);
-    //     $stmt->execute();
+    public function create($data)
+    {
+        $stmt = $this->db->prepare("INSERT INTO utilisateur (id_personne, id_role, mot_de_passe) VALUES (:id_personne, :id_role, :mot_de_passe)");
+        $stmt->bindValue(':id_personne', $data['id_personne'], PDO::PARAM_STR);
+        $stmt->bindValue(':id_role', $data['id_role'], PDO::PARAM_STR);
+        $stmt->bindValue(':mot_de_passe', $data['mot_de_passe'], PDO::PARAM_STR);
+        $stmt->execute();
 
-    //     return $this->db->lastInsertId();
-    // }
+        return $this->db->lastInsertId();
+    }
 
-    public function findById($id): array | bool {
-        $val = [];
-        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
+    public function findById($id) {
+        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
 
             FROM utilisateur
             JOIN role ON utilisateur.id_role = role.id
@@ -36,12 +36,13 @@ class UtilisateurModel
         ");
         $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
         $stmt->execute();
-        return $val = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+;
     }
 
     public function findAll(): array
     {
-        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
+        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
             FROM utilisateur
             JOIN role ON utilisateur.id_role = role.id
             JOIN personne ON utilisateur.id_personne = personne.id
@@ -52,7 +53,7 @@ class UtilisateurModel
 
     public function findAllFiltree($recherche, $role, $trieAlphabetique): array
     {
-        $query = "SELECT utilisateur.*, role.nom AS nom_role, personne.*
+        $query = "SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
             FROM utilisateur
             JOIN role ON utilisateur.id_role = role.id
             JOIN personne ON utilisateur.id_personne = personne.id
@@ -83,7 +84,7 @@ class UtilisateurModel
         $debut = 2;
         $debutDonnee = (int)($page - 1) * $debut;
 
-        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.*
+        $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
             FROM utilisateur
             JOIN role ON utilisateur.id_role = role.id
             JOIN personne ON utilisateur.id_personne = personne.id
@@ -102,7 +103,7 @@ class UtilisateurModel
         $debutDonnee = (int)($page - 1) * $debut;
         
         // contruire la requete sans filtre
-        $query = "SELECT utilisateur.*, role.nom AS nom_role, personne.*
+        $query = "SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
             FROM utilisateur
             JOIN role ON utilisateur.id_role = role.id
             JOIN personne ON utilisateur.id_personne = personne.id

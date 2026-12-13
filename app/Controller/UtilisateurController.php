@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\RoleModel;
 use App\Model\UtilisateurModel;
+use App\Model\Personne;
 use App\Utils\Config;
 use Flight;
 use flight\Engine;
@@ -32,6 +33,50 @@ class UtilisateurController
     {
         $this->app = $app;
         $this->config = $config;
+    }
+
+    public function create()
+    {
+        $data = [
+            'id_personne' => $_POST['id_personne'] ?? '',
+            'id_role' => $_POST['id_role'] ?? '',
+            'mot_de_passe' => $_POST['mot_de_passe'] ?? '',
+        ];
+
+        $id = null;
+        $errors = [];
+        $isError = false;
+
+        // verification cote serveur
+        foreach ($data as $key => $value) {
+            if ($key === 'mot_de_passe' && strlen($value) < 8) {
+                $errors[$key] = 'Le mot de passe doit contenir au moins 8 caractères.';
+                $isError = true;
+            }
+            if (empty($value)) {
+                // comment compter les caracteres du mot de passe pour la validation
+                // on utilise la fonction strlen() pour compter le nombre de caractères
+
+                $errors[$key] = ucfirst(str_replace('_', ' ', $key)) . ' est requis.';
+                $isError = true;
+            }
+        }
+
+        if ($isError) {
+
+            // redirige vers  le form avec erreur
+            $this->app->render('utilisateurs/form', [
+                'listePersonne' => (new Personne(Flight::db()))->findAll(),
+                'listeRole' => (new RoleModel(Flight::db()))->findAll(),
+                'old' => $data,
+                'errors' => $errors,
+            ]);
+        } else {
+            $utilisateurModel = new UtilisateurModel(Flight::db());
+            $id = $utilisateurModel->create($data);
+            // Rediriger vers la page de détails de l'utilisateur créé
+            Flight::redirect('/utilisateurs/' . $id);
+        }
     }
 
 
@@ -63,20 +108,38 @@ class UtilisateurController
         ]);
     }
 
-    public function getDetails($id) {
+    public function getDetails($id)
+    {
         $utilisateurModel = new UtilisateurModel(Flight::db());
         $utilisateur = $utilisateurModel->findById($id);
 
-        if (isEmpty($utilisateur)) {
+        if (!$utilisateur) {
             $this->app->render('utilisateurs/404', [
                 'utilisateur' => $utilisateur,
                 'message' => "Cet utilisateur n'existe pas ou a été supprimé.",
             ]);
         } else {
             $this->app->render('utilisateurs/show', [
-            'utilisateur' => $utilisateur,
-        ]);
+                'utilisateur' => $utilisateur,
+            ]);
         }
+    }
 
+    public function getForm()
+    {
+        // charger les personnes
+        $personneModel = new Personne(Flight::db());
+        $listePersonne = $personneModel->findAll();
+
+
+        // charger les roles
+        $roleModel = new RoleModel(Flight::db());
+        $listeRole = $roleModel->findAll();
+
+        // envoyer les donnee dans la vue form
+        $this->app->render('utilisateurs/form', [
+            'listePersonne' => $listePersonne,
+            'listeRole' => $listeRole,
+        ]);
     }
 }
