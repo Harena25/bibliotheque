@@ -46,6 +46,12 @@ class UtilisateurModel
         $stmt->execute();
     }
 
+    public function delete($id) {
+        $stmt = $this->db->prepare("DELETE FROM utilisateur WHERE id = :id");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
     public function findById($id) {
         $stmt = $this->db->prepare("SELECT utilisateur.*, role.nom AS nom_role, personne.nom, personne.prenom, personne.email, personne.date_creation, personne.date_modification
 

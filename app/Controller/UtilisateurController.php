@@ -10,6 +10,7 @@ use App\Model\Personne;
 use App\Utils\Config;
 use Flight;
 use flight\Engine;
+use flight\Session;
 
 use function PHPUnit\Framework\isEmpty;
 
@@ -26,13 +27,17 @@ class UtilisateurController
     /** @var Config */
     private $config;
 
+    /** @var Session */
+    private $session;
+
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app, Config $config)
+    public function __construct(Engine $app, Config $config, Session $session)
     {
         $this->app = $app;
         $this->config = $config;
+        $this->session = $session;
     }
 
     public function create()
@@ -134,6 +139,18 @@ class UtilisateurController
         }
     }
 
+    public function delete(string $id): void
+    {
+        if (!$this->hasValidCsrfToken()) {
+            $this->app->halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        $utilisateurModel = new UtilisateurModel(Flight::db());
+        $utilisateurModel->delete($id);
+        $this->app->redirect('/utilisateurs');
+    }
+
     public function getEditForm($id)
     {
         // charger l'utilisateur
@@ -185,6 +202,7 @@ class UtilisateurController
             'totalListe' => $totalListe,
             'nombrePageMax' => $utilisateurModel->getNombrePageMaxFiltree($recherche, $role, $trieAlphabetique),
             'listeRole' => $listeRole,
+            'csrf_token' => $this->csrfToken(),
         ]);
     }
 
@@ -201,8 +219,31 @@ class UtilisateurController
         } else {
             $this->app->render('utilisateurs/show', [
                 'utilisateur' => $utilisateur,
+                'csrf_token' => $this->csrfToken(),
             ]);
         }
+    }
+
+    private function csrfToken(): string
+    {
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+
+        return $token;
+    }
+
+    private function hasValidCsrfToken(): bool
+    {
+        $submittedToken = $this->app->request()->data->csrf_token ?? '';
+        $sessionToken = $this->session->get('csrf_token');
+
+        return is_string($submittedToken)
+            && is_string($sessionToken)
+            && $sessionToken !== ''
+            && hash_equals($sessionToken, $submittedToken);
     }
 
     public function getForm()

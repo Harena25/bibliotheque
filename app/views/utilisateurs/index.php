@@ -66,7 +66,10 @@ $this->start('crumbs'); ?>Accueil / Utilisateurs<?php $this->stop();
                 <td class="actions">
                     <a class="btn btn-link" href="<?= $e($base_url) ?>utilisateurs/<?= $e($utilisateur['id'] ?? '') ?>">Détail</a>
                     <a class="btn" href="<?= $e($base_url) ?>utilisateurs/<?= $e($utilisateur['id'] ?? '') ?>/modifier">Modifier</a>
-                    <a class="btn btn-danger" href="<?= $e($base_url) ?>utilisateurs/<?= $e($utilisateur['id'] ?? '') ?>/supprimer">Supprimer</a>
+                    <form class="inline-form" method="post" action="<?= $e($base_url) ?>utilisateurs/<?= $e($utilisateur['id'] ?? '') ?>/supprimer" data-confirm="Êtes-vous sûr de vouloir supprimer cet utilisateur ?">
+                        <input type="hidden" name="csrf_token" value="<?= $e($csrf_token ?? '') ?>">
+                        <button class="btn btn-danger" type="submit">Supprimer</button>
+                    </form>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -84,8 +87,6 @@ $this->start('crumbs'); ?>Accueil / Utilisateurs<?php $this->stop();
                 <?php if ($page > 1): ?> <li><a href="?page=<?= $page - 1 ?>&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">Précédent</a></li>
                 <?php endif; ?>
                 <li><a href="?page=1&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">1</a></li>
-                <!-- <li><a href="?page=2">2</a></li>
-                <li><a href="?page=3&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">3</a></li> -->
                 <li><span class="pg">…</span></li>
                 <li><a href="?page=<?= $nombrePageMax ?>&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>"><?= $nombrePageMax ?></a></li>
                 <?php if ($page < $nombrePageMax): ?><li><a href="?page=<?= $page + 1 ?>&recherche=<?= $recherche ?>&role=<?= $role ?>&trieAlphabetique=<?= $trieAlphabetique ?>">Suivant</a></li><?php endif; ?>

@@ -14,7 +14,10 @@ $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>utilisateurs">U
     <div class="page-actions">
         <a class="btn btn-link" href="<?= $e($base_url) ?>utilisateurs">Retour à la liste</a>
         <a class="btn" href="<?= $e($base_url) ?>utilisateurs/<?= $e($id) ?>/modifier">Modifier</a>
-        <a class="btn btn-danger" href="<?= $e($base_url) ?>utilisateurs/<?= $e($id) ?>/supprimer">Supprimer</a>
+        <form class="inline-form" method="post" action="<?= $e($base_url) ?>utilisateurs/<?= $e($id) ?>/supprimer" data-confirm="Êtes-vous sûr de vouloir supprimer cet utilisateur ?">
+            <input type="hidden" name="csrf_token" value="<?= $e($csrf_token ?? '') ?>">
+            <button class="btn btn-danger" type="submit">Supprimer</button>
+        </form>
     </div>
 </div>
 <div class="card">

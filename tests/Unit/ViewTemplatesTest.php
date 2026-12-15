@@ -99,7 +99,7 @@ class ViewTemplatesTest extends TestCase
         $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $html);
 
         $html = $view->render('utilisateurs/index', [
-            'liste' => [['id' => 1, 'id_personne' => '<img src=x>', 'id_role' => 1]],
+            'liste' => [['id' => 1, 'nom' => '<img src=x>', 'date_modification' => '']],
         ]);
         $this->assertStringNotContainsString('<img src=x>', $html);
         $this->assertStringContainsString('&lt;img src=x&gt;', $html);
@@ -129,6 +129,28 @@ class ViewTemplatesTest extends TestCase
         $this->assertStringContainsString('action="/utilisateurs/7/modifier"', $edit);
         $this->assertStringContainsString('Laissez vide pour conserver le mot de passe actuel.', $edit);
         $this->assertStringNotContainsString('required autocomplete="new-password"', $edit);
+    }
+
+    public function testUtilisateurDeleteActionsUsePostAndHaveCsrfToken(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+        $show = $view->render('utilisateurs/show', [
+            'utilisateur' => ['id' => 7],
+            'csrf_token' => 'test-token',
+        ]);
+
+        $this->assertStringContainsString('method="post" action="/utilisateurs/7/supprimer"', $show);
+        $this->assertStringContainsString('data-confirm="Êtes-vous sûr de vouloir supprimer cet utilisateur ?"', $show);
+        $this->assertStringContainsString('name="csrf_token" value="test-token"', $show);
+        $this->assertStringNotContainsString('onclick=', $show);
+
+        $index = $view->render('utilisateurs/index', [
+            'liste' => [['id' => 7, 'date_modification' => '']],
+            'csrf_token' => 'test-token',
+        ]);
+
+        $this->assertStringContainsString('method="post" action="/utilisateurs/7/supprimer"', $index);
+        $this->assertStringContainsString('name="csrf_token" value="test-token"', $index);
     }
 
     public function testBackOfficeLayoutDependsOnRoleAndActiveMenu(): void

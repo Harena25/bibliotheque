@@ -28,6 +28,7 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/@id', [UtilisateurController::class, 'getDetails']);
         $router->get('/@id/modifier', [UtilisateurController::class, 'getEditForm']);
         $router->post('/@id/modifier', [UtilisateurController::class, 'update']);
+        $router->post('/@id/supprimer', [UtilisateurController::class, 'delete']);
     });
 
     $router->get('/test', function () use ($app) {
