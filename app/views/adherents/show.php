@@ -1,13 +1,11 @@
 <?php
-/** Variables : member {id,name,number,joined,email,phone,address,card,total,late}, current_loans, history */
-/** Variables (fournies par AdherentController::index) : members [{id,name,email,phone,loans,joined}], total, filters {q,status,sort}, pagination */
+/** Variables : member {id,name,number,joined,email,phone,total,late}, current_loans, history, flash */
 /**
  * @var \App\Utils\View $this
  * @var \Closure        $e
  * @var string          $base_url
- * @var array<int, array<string, mixed>> $members
  */
-$member = $member ?? ['id' => 128, 'name' => 'Rakoto Jean', 'number' => 128, 'joined' => '14/03/2025', 'email' => 'rakoto.jean@mail.mg', 'phone' => '034 12 345 67', 'address' => 'Lot II A 45, Antananarivo', 'card' => 'ADH-2025-0128', 'total' => 14, 'late' => 1];
+$member = $member ?? ['id' => 128, 'name' => 'Rakoto Jean', 'number' => 128, 'joined' => '14/03/2025', 'email' => 'rakoto.jean@mail.mg', 'phone' => '034 12 345 67', 'total' => 14, 'late' => 1];
 $current_loans = $current_loans ?? [
     ['book' => 'Le Petit Prince', 'number' => 'EMP-0412', 'date' => '05/12/2026', 'due' => '19/12/2026'],
     ['book' => 'Sapiens', 'number' => 'EMP-0412', 'date' => '05/12/2026', 'due' => '19/12/2026'],
@@ -16,7 +14,7 @@ $history = $history ?? [
     ['book' => "L'Étranger", 'number' => 'EMP-0377', 'date' => '02/10/2026', 'returned' => '20/10/2026', 'late' => true],
     ['book' => 'Cosmos', 'number' => 'EMP-0301', 'date' => '14/08/2026', 'returned' => '25/08/2026', 'late' => false],
 ];
-$this->layout('layouts/app', ['active' => 'adherents']);
+$this->layout('layouts/app', ['active' => 'adherents', 'flash' => $flash ?? null]);
 $this->start('title'); ?><?= $e($member['name']) ?><?php $this->stop();
 $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>adherents">Adhérents</a> / <?= $e($member['name']) ?><?php $this->stop();
 ?>
@@ -34,14 +32,12 @@ $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>adherents">Adh�
             <h3>Coordonnées</h3>
             <dl class="kv">
                 <div><dt>E-mail</dt><dd><?= $e($member['email']) ?></dd></div>
-                <div><dt>Adresse</dt><dd><?= $e($member['address']) ?></dd></div>
                 <div><dt>Téléphone</dt><dd><?= $e($member['phone']) ?></dd></div>
-                <div><dt>N° de carte</dt><dd><?= $e($member['card']) ?></dd></div>
             </dl>
         </div>
         <div class="card stat"><div class="muted">En cours</div><div class="big-number"><?= count($current_loans) ?></div><div class="muted small">emprunts</div></div>
         <div class="card stat"><div class="muted">Total</div><div class="big-number"><?= $e($member['total']) ?></div><div class="muted small">emprunts depuis l'inscription</div></div>
-        <div class="card stat"><div class="muted">Retards</div><div class="big-number"><?= $e($member['late']) ?></div><div class="muted small">sur les 12 derniers mois</div></div>
+        <div class="card stat"><div class="muted">Retards</div><div class="big-number"><?= $e($member['late']) ?></div><div class="muted small">actuellement en retard</div></div>
     </div>
     <h2 class="mb">Emprunts en cours</h2>
     <div class="table-wrap mb"><table>
@@ -72,8 +68,8 @@ $this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>adherents">Adh�
     <div class="backdrop" id="modal-delete" hidden role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
         <div class="modal">
             <h2 id="modal-delete-title">Supprimer cet adhérent ?</h2>
-            <p>« <span data-modal-target>—</span> » sera déplacé dans la corbeille. Ses emprunts passés restent visibles dans l'historique.</p>
-            <div class="alert alert-warn">Un administrateur peut le restaurer depuis la corbeille. Impossible si l'adhérent a un emprunt en cours.</div>
+            <p>« <span data-modal-target>—</span> » sera supprimé définitivement. Ses emprunts passés restent visibles dans l'historique des emprunts.</p>
+            <div class="alert alert-warn">Cette action est irréversible. Impossible si l'adhérent a un emprunt en cours.</div>
             <form method="post" action="">
                 <div class="btns"><button class="btn" type="button" data-modal-close>Annuler</button><button class="btn btn-danger" type="submit" data-submit>Oui, supprimer</button></div>
             </form>

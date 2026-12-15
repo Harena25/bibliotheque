@@ -11,7 +11,7 @@ $filters = $filters ?? [];
 $total = $total ?? count($members);
 $sortLabels = ['name' => 'triés par nom', '-name' => 'triés par nom (Z → A)', '-joined' => 'les plus récents d\'abord'];
 $canDelete = in_array($current_user['role'] ?? 'gestionnaire', ['administrateur', 'gestionnaire'], true);
-$this->layout('layouts/app', ['active' => 'adherents']);
+$this->layout('layouts/app', ['active' => 'adherents', 'flash' => $flash ?? null]);
 $this->start('title'); ?>Adhérents<?php $this->stop();
 $this->start('crumbs'); ?>Accueil / Adhérents<?php $this->stop();
 ?>
@@ -51,8 +51,8 @@ $this->start('crumbs'); ?>Accueil / Adhérents<?php $this->stop();
     <div class="backdrop" id="modal-delete" hidden role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
         <div class="modal">
             <h2 id="modal-delete-title">Supprimer cet adhérent ?</h2>
-            <p>« <span data-modal-target>—</span> » sera déplacé dans la corbeille. Ses emprunts passés restent visibles dans l'historique.</p>
-            <div class="alert alert-warn">Un administrateur peut le restaurer depuis la corbeille. Impossible si l'adhérent a un emprunt en cours.</div>
+            <p>« <span data-modal-target>—</span> » sera supprimé définitivement. Ses emprunts passés restent visibles dans l'historique des emprunts.</p>
+            <div class="alert alert-warn">Cette action est irréversible. Impossible si l'adhérent a un emprunt en cours.</div>
             <form method="post" action="">
                 <div class="btns">
                     <button class="btn" type="button" data-modal-close>Annuler</button>

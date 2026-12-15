@@ -37,7 +37,7 @@ class ViewTemplatesTest extends TestCase
             'adherents/index' => ['adherents/index', []],
             'adherents/show' => ['adherents/show', []],
             'adherents/form' => ['adherents/form', []],
-            'adherents/form edit' => ['adherents/form', ['member' => ['last_name' => 'Rakoto']]],
+            'adherents/form edit' => ['adherents/form', ['member' => ['id' => 1], 'old' => ['last_name' => 'Rakoto']]],
             'livres/index' => ['livres/index', []],
             'livres/index empty' => ['livres/index', ['books' => [], 'filters' => ['q' => 'zzz']]],
             'categories/index' => ['categories/index', []],
