@@ -22,6 +22,11 @@ document.addEventListener('keydown', function (e) {
 });
 // Désactive le bouton d'envoi pendant la soumission
 document.addEventListener('submit', function (e) {
+  var confirmation = e.target.getAttribute('data-confirm');
+  if (confirmation && !window.confirm(confirmation)) {
+    e.preventDefault();
+    return;
+  }
   var btn = e.target.querySelector('[data-submit]');
   if (btn) { btn.disabled = true; }
 });

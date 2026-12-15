@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\ActiveRecord;
+use Override;
+use PDO;
 
 /**
  * Identité d'une personne (table personne). Partagée par un client et/ou un utilisateur.
@@ -19,11 +21,25 @@ use flight\ActiveRecord;
  */
 class Personne extends ActiveRecord
 {
+    private $db;
+    public $limiteListeParPage = 2;
+
     /**
      * @param mixed $databaseConnection PDO / SimplePdo connection
      */
-    public function __construct($databaseConnection)
+    public function __construct($db)
     {
-        parent::__construct($databaseConnection, 'personne');
+        $this->db = $db;
+        // parent::__construct($databaseConnection, 'personne');
+    }
+
+    #[Override]
+    public function findAll(): array
+    {
+        $stmt = $this->db->prepare("SELECT *
+            FROM personne
+        ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

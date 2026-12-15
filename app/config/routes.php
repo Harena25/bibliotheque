@@ -12,14 +12,30 @@ use App\Controller\AdherentController;
 use App\Controller\HomeController;
 use App\Controller\HelloController;
 use App\Controller\PostController;
+use App\Controller\UtilisateurController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config) {
+$router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/hello', [HelloController::class, 'index']);
 
+    $router->group('/utilisateurs', function (Router $router) {
+        $router->get('/', [UtilisateurController::class, 'lister']);
+        $router->get('/nouveau', [UtilisateurController::class, 'getForm']);
+        $router->post('/nouveau', [UtilisateurController::class, 'create']);
+        $router->get('/@id', [UtilisateurController::class, 'getDetails']);
+        $router->get('/@id/modifier', [UtilisateurController::class, 'getEditForm']);
+        $router->post('/@id/modifier', [UtilisateurController::class, 'update']);
+        $router->post('/@id/supprimer', [UtilisateurController::class, 'delete']);
+    });
+
+    $router->get('/test', function () use ($app) {
+        $app->render('utilisateurs/edit', [
+            'message' => 'You are gonna do great things!',
+        ]);
+    });
     $router->group('/adherents', function (Router $router) {
         $router->get('', [AdherentController::class, 'index']);
         $router->get('/nouveau', [AdherentController::class, 'create']);

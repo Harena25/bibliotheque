@@ -38,6 +38,13 @@ class ViewTemplatesTest extends TestCase
             'adherents/show' => ['adherents/show', []],
             'adherents/form' => ['adherents/form', []],
             'adherents/form edit' => ['adherents/form', ['member' => ['id' => 1], 'old' => ['last_name' => 'Rakoto']]],
+            'adherents/form edit' => ['adherents/form', ['member' => ['last_name' => 'Rakoto']]],
+            'utilisateurs/index' => ['utilisateurs/index', ['liste' => []]],
+            'utilisateurs/show' => ['utilisateurs/show', ['utilisateur' => ['id' => 1, 'id_personne' => 2, 'id_role' => 1]]],
+            'utilisateurs/404' => ['utilisateurs/404', []],
+            'utilisateurs/form' => ['utilisateurs/form', []],
+            'utilisateurs/edit' => ['utilisateurs/edit', ['utilisateur' => ['id' => 1, 'id_personne' => 2, 'id_role' => 1]]],
+            'utilisateurs/delete' => ['utilisateurs/delete', ['utilisateur' => ['id' => 1]]],
             'livres/index' => ['livres/index', []],
             'livres/index empty' => ['livres/index', ['books' => [], 'filters' => ['q' => 'zzz']]],
             'categories/index' => ['categories/index', []],
@@ -91,6 +98,60 @@ class ViewTemplatesTest extends TestCase
 
         $this->assertStringNotContainsString('<img src=x', $html);
         $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $html);
+
+        $html = $view->render('utilisateurs/index', [
+            'liste' => [['id' => 1, 'nom' => '<img src=x>', 'date_modification' => '']],
+        ]);
+        $this->assertStringNotContainsString('<img src=x>', $html);
+        $this->assertStringContainsString('&lt;img src=x&gt;', $html);
+    }
+
+    public function testUtilisateurFormsRenderTheirFieldsAndEscapeValues(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+
+        $form = $view->render('utilisateurs/form', [
+            'listePersonne' => [['id' => 2, 'prenom' => '<img>', 'nom' => 'Nom']],
+            'listeRole' => [['id' => 1, 'nom' => 'Gestionnaire']],
+            'old' => ['id_personne' => 2, 'id_role' => 1],
+            'errors' => ['id_personne' => 'Sélection invalide'],
+        ]);
+        $this->assertStringContainsString('name="id_personne"', $form);
+        $this->assertStringContainsString('value="2" selected', $form);
+        $this->assertStringContainsString('&lt;img&gt; Nom', $form);
+        $this->assertStringContainsString('Sélection invalide', $form);
+        $this->assertStringNotContainsString('utilisateurs/_form', $form);
+
+        $edit = $view->render('utilisateurs/edit', [
+            'utilisateur' => ['id' => 7, 'id_personne' => 2, 'id_role' => 1],
+            'personnes' => [['id' => 2, 'prenom' => 'Jean', 'nom' => 'Rakoto']],
+            'roles' => [['id' => 1, 'nom' => 'Gestionnaire']],
+        ]);
+        $this->assertStringContainsString('action="/utilisateurs/7/modifier"', $edit);
+        $this->assertStringContainsString('Laissez vide pour conserver le mot de passe actuel.', $edit);
+        $this->assertStringNotContainsString('required autocomplete="new-password"', $edit);
+    }
+
+    public function testUtilisateurDeleteActionsUsePostAndHaveCsrfToken(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+        $show = $view->render('utilisateurs/show', [
+            'utilisateur' => ['id' => 7],
+            'csrf_token' => 'test-token',
+        ]);
+
+        $this->assertStringContainsString('method="post" action="/utilisateurs/7/supprimer"', $show);
+        $this->assertStringContainsString('data-confirm="Êtes-vous sûr de vouloir supprimer cet utilisateur ?"', $show);
+        $this->assertStringContainsString('name="csrf_token" value="test-token"', $show);
+        $this->assertStringNotContainsString('onclick=', $show);
+
+        $index = $view->render('utilisateurs/index', [
+            'liste' => [['id' => 7, 'date_modification' => '']],
+            'csrf_token' => 'test-token',
+        ]);
+
+        $this->assertStringContainsString('method="post" action="/utilisateurs/7/supprimer"', $index);
+        $this->assertStringContainsString('name="csrf_token" value="test-token"', $index);
     }
 
     public function testBackOfficeLayoutDependsOnRoleAndActiveMenu(): void
