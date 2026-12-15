@@ -9,6 +9,7 @@
  */
 
 use App\Controller\AdherentController;
+use App\Controller\EmpruntController;
 use App\Controller\HomeController;
 use App\Controller\HelloController;
 use App\Controller\LivreController;
@@ -45,6 +46,17 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/@id:[0-9]+/modifier', [AdherentController::class, 'edit']);
         $router->post('/@id:[0-9]+/modifier', [AdherentController::class, 'update']);
         $router->post('/@id:[0-9]+/supprimer', [AdherentController::class, 'delete']);
+    });
+
+    $router->group('/emprunts', function (Router $router) {
+        $router->get('', [EmpruntController::class, 'index']);
+        $router->get('/nouveau', [EmpruntController::class, 'create']);
+        $router->post('/nouveau', [EmpruntController::class, 'store']);
+        $router->get('/@id:[0-9]+', [EmpruntController::class, 'show']);
+        $router->get('/@id:[0-9]+/modifier', [EmpruntController::class, 'edit']);
+        $router->post('/@id:[0-9]+/modifier', [EmpruntController::class, 'update']);
+        $router->post('/@id:[0-9]+/supprimer', [EmpruntController::class, 'delete']);
+        $router->post('/@id:[0-9]+/retour', [EmpruntController::class, 'retourner']);
     });
 
     $router->group('/livres', function (Router $router) {

@@ -52,6 +52,8 @@ class ViewTemplatesTest extends TestCase
             'categories/index' => ['categories/index', []],
             'emprunts/index' => ['emprunts/index', []],
             'emprunts/new' => ['emprunts/new', []],
+            'emprunts/show' => ['emprunts/show', []],
+            'emprunts/404' => ['emprunts/404', []],
             'catalogue/index' => ['catalogue/index', []],
             'profil/index' => ['profil/index', []],
             'admin/comptes' => ['admin/comptes', []],
@@ -154,6 +156,39 @@ class ViewTemplatesTest extends TestCase
 
         $this->assertStringContainsString('method="post" action="/utilisateurs/7/supprimer"', $index);
         $this->assertStringContainsString('name="csrf_token" value="test-token"', $index);
+    }
+
+    public function testEmpruntFormUsesAvailableClientsAndBooksSafely(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+        $html = $view->render('emprunts/new', [
+            'clients' => [['id' => 3, 'nom' => '<img>', 'prenom' => 'Jean', 'emprunts' => 1]],
+            'books' => [['id' => 7, 'titre' => '<script>', 'auteur' => 'Auteur', 'disponible' => 2]],
+            'old' => ['client_id' => '3', 'loan_date' => '2026-12-15', 'due_date' => '2026-12-29', 'books' => [7]],
+            'csrf_token' => 'test-token',
+        ]);
+
+        $this->assertStringContainsString('name="client_id"', $html);
+        $this->assertStringContainsString('name="books[]" value="7" checked', $html);
+        $this->assertStringContainsString('name="csrf_token" value="test-token"', $html);
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+    }
+
+    public function testEmpruntDetailHasReturnAndConfirmedDeleteActions(): void
+    {
+        $view = new View(__DIR__ . '/../../app/views', ['csp_nonce' => 'n', 'app_env' => 'testing', 'base_url' => '/']);
+        $html = $view->render('emprunts/show', [
+            'loan' => ['id' => 7, 'client_id' => 3, 'member' => 'Jean Rakoto', 'date' => '15/12/2026', 'due' => '29/12/2026', 'returned' => false, 'returned_at' => '', 'late' => false],
+            'books' => [['id' => 2, 'titre' => 'Dune', 'auteur' => 'Frank Herbert']],
+            'csrf_token' => 'test-token',
+        ]);
+
+        $this->assertStringContainsString('href="/emprunts/7/modifier"', $html);
+        $this->assertStringContainsString('method="post" action="/emprunts/7/retour"', $html);
+        $this->assertStringContainsString('method="post" action="/emprunts/7/supprimer"', $html);
+        $this->assertStringContainsString('name="csrf_token" value="test-token"', $html);
+        $this->assertStringContainsString('href="/livres/2"', $html);
     }
 
     public function testBackOfficeLayoutDependsOnRoleAndActiveMenu(): void

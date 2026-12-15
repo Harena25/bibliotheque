@@ -1,14 +1,8 @@
 <?php
-/** Variables : loans [{number,member,books,date,due,late_days}], late_count, running_count, filters, pagination */
-$loans = $loans ?? [
-    ['number' => 'EMP-0398', 'member' => 'Rasoa Mialy', 'books' => 'Cosmos', 'date' => '12/11/2026', 'due' => '26/11/2026', 'late_days' => 11],
-    ['number' => 'EMP-0401', 'member' => 'Razafy Hery', 'books' => 'Germinal, Candide', 'date' => '15/11/2026', 'due' => '29/11/2026', 'late_days' => 8],
-    ['number' => 'EMP-0403', 'member' => 'Rabe Tiana', 'books' => 'Les Misérables', 'date' => '18/11/2026', 'due' => '02/12/2026', 'late_days' => 5],
-    ['number' => 'EMP-0405', 'member' => 'Andriamanana Lova', 'books' => 'Sapiens', 'date' => '19/11/2026', 'due' => '03/12/2026', 'late_days' => 4],
-    ['number' => 'EMP-0406', 'member' => 'Randria Faly', 'books' => "L'Étranger", 'date' => '20/11/2026', 'due' => '04/12/2026', 'late_days' => 3],
-];
-$filters = $filters ?? ['status' => 'late', 'period' => '30'];
-$this->layout('layouts/app', ['active' => 'emprunts']);
+/** Variables : loans, late_count, running_count, filters, pagination, flash, csrf_token */
+$loans = $loans ?? [];
+$filters = $filters ?? ['q' => '', 'status' => '', 'period' => '30'];
+$this->layout('layouts/app', ['active' => 'emprunts', 'flash' => $flash ?? null]);
 $this->start('title'); ?>Emprunts<?php $this->stop();
 $this->start('crumbs'); ?>Accueil / Emprunts<?php $this->stop();
 ?>
@@ -29,11 +23,29 @@ $this->start('crumbs'); ?>Accueil / Emprunts<?php $this->stop();
             <?php $lateDays = (int) ($l['late_days'] ?? 0); ?>
             <tr>
                 <td><?= $e($l['number']) ?></td><td><strong><?= $e($l['member']) ?></strong></td><td><?= $e($l['books']) ?></td><td><?= $e($l['date']) ?></td><td><?= $e($l['due']) ?></td>
-                <td><?= $lateDays > 0 ? $this->ui('badge', ['text' => 'Retard : ' . $lateDays . ($lateDays > 1 ? ' jours' : ' jour'), 'kind' => 'danger']) : $this->ui('badge', ['text' => 'En cours']) ?></td>
-                <td class="actions"><a class="btn btn-link" href="<?= $e($base_url) ?>emprunts/<?= $e($l['number']) ?>">Voir</a>
-                    <form class="inline-form" method="post" action="<?= $e($base_url) ?>emprunts/<?= $e($l['number']) ?>/retour"><button class="btn" type="submit">Retour</button></form></td>
+                <td>
+                    <?php if (!empty($l['returned'])): ?>
+                        <?= $this->ui('badge', ['text' => 'Rendu', 'kind' => 'success']) ?>
+                    <?php elseif ($lateDays > 0): ?>
+                        <?= $this->ui('badge', ['text' => 'Retard : ' . $lateDays . ($lateDays > 1 ? ' jours' : ' jour'), 'kind' => 'danger']) ?>
+                    <?php else: ?>
+                        <?= $this->ui('badge', ['text' => 'En cours']) ?>
+                    <?php endif; ?>
+                </td>
+                <td class="actions">
+                    <a class="btn btn-link" href="<?= $e($base_url) ?>emprunts/<?= $e($l['number']) ?>">Voir</a>
+                    <?php if (empty($l['returned'])): ?>
+                        <form class="inline-form" method="post" action="<?= $e($base_url) ?>emprunts/<?= $e($l['number']) ?>/retour">
+                            <input type="hidden" name="csrf_token" value="<?= $e($csrf_token ?? '') ?>">
+                            <button class="btn" type="submit">Retour</button>
+                        </form>
+                    <?php endif; ?>
+                </td>
             </tr>
         <?php endforeach; ?>
+        <?php if (!$loans): ?>
+            <tr><td colspan="7" class="muted">Aucun emprunt ne correspond à ces critères.</td></tr>
+        <?php endif; ?>
         </tbody>
     </table></div>
-    <?= $this->ui('pager', ['p' => $pagination ?? ['from' => 1, 'to' => 5, 'total' => 7, 'noun' => 'emprunts en retard', 'pages' => 6, 'current' => 1]]) ?>
+    <?= $this->ui('pager', ['p' => $pagination ?? ['from' => 0, 'to' => 0, 'total' => 0, 'noun' => 'emprunts', 'pages' => 1, 'current' => 1]]) ?>

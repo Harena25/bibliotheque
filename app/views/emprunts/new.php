@@ -1,57 +1,63 @@
 <?php
-/** Assistant en 3 étapes. Variables : step (1-3), member, loan_date, due_date, search, results, selected, error, max_books */
-$step = (int) ($step ?? 2);
-$steps = ['Adhérent', 'Livres', 'Confirmation'];
-$stepTitles = [1 => "Choisir l'adhérent", 2 => 'Choisir les livres', 3 => 'Confirmation'];
-$member = $member ?? ['name' => 'Rakoto Jean', 'card' => 'ADH-2025-0128', 'loans' => 2];
-$results = $results ?? [
-    ['id' => 10, 'title' => 'Notre-Dame de Paris', 'author' => 'Victor Hugo', 'available' => 2],
-    ['id' => 1, 'title' => 'Les Misérables', 'author' => 'Victor Hugo', 'available' => 0],
-];
-$selected = $selected ?? [['id' => 11, 'title' => 'Le Petit Prince'], ['id' => 12, 'title' => 'Sapiens']];
+/** Variables : loan, clients, books, old, errors, csrf_token */
+$loan = $loan ?? null;
+$editing = !empty($loan);
+$clients = $clients ?? [];
+$books = $books ?? [];
+$old = $old ?? [];
+$errors = $errors ?? [];
+$maxBooks = (int) ($max_books ?? 5);
+$selectedBooks = array_map('intval', $old['books'] ?? []);
+$heading = $editing ? "Modifier l'emprunt" : 'Nouvel emprunt';
+$action = $editing
+    ? $base_url . 'emprunts/' . ($loan['id'] ?? '') . '/modifier'
+    : $base_url . 'emprunts/nouveau';
 $this->layout('layouts/app', ['active' => 'emprunts']);
-$this->start('title'); ?>Nouvel emprunt<?php $this->stop();
-$this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>emprunts">Emprunts</a> / Nouvel emprunt<?php $this->stop();
+$this->start('title'); ?><?= $e($heading) ?><?php $this->stop();
+$this->start('crumbs'); ?>Accueil / <a href="<?= $e($base_url) ?>emprunts">Emprunts</a> / <?= $e($heading) ?><?php $this->stop();
 ?>
-    <div class="page-head"><div><h1>Nouvel emprunt</h1><p>Étape <?= $step ?> sur 3 · <?= $e($stepTitles[$step] ?? '') ?></p></div></div>
-    <ol class="stepper" style="list-style:none;padding:0">
-        <?php foreach ($steps as $idx => $label): ?>
-            <?php $n = $idx + 1; ?>
-            <li class="step <?= $n < $step ? 'done' : ($n === $step ? 'current' : '') ?>"<?= $n === $step ? ' aria-current="step"' : '' ?>><span class="dot"><?= $n < $step ? '✓' : $n ?></span><?= $e($label) ?></li>
-            <?php if ($n < count($steps)): ?><li class="step-line" aria-hidden="true"></li><?php endif; ?>
-        <?php endforeach; ?>
-    </ol>
-    <?php if (!empty($error)): ?><?= $this->ui('alert', ['kind' => 'error', 'text' => $error]) ?><?php endif; ?>
-    <form method="post" action="<?= $e($base_url) ?>emprunts/nouveau" novalidate>
-        <div class="grid grid-1-2" style="align-items:start">
-            <div class="card">
-                <h3>Adhérent</h3>
-                <div><?= $e($member['name']) ?></div>
-                <div class="muted small"><?= $e($member['card']) ?> · <?= $e($member['loans']) ?> emprunts en cours</div>
-                <p class="small" style="color:var(--warn)">Limite : <?= $e($max_books ?? 5) ?> livres en même temps</p>
-                <?= $this->ui('field', ['name' => 'loan_date', 'label' => "Date d'emprunt", 'opts' => ['type' => 'date', 'value' => $loan_date ?? '']]) ?>
-                <?= $this->ui('field', ['name' => 'due_date', 'label' => 'Retour prévu (défaut : +14 jours)', 'opts' => ['type' => 'date', 'value' => $due_date ?? '']]) ?>
+    <div class="page-head"><div><h1><?= $e($heading) ?></h1><p>Choisissez un adhérent et jusqu'à <?= $e($maxBooks) ?> livres disponibles.</p></div></div>
+    <?php if (!empty($errors['form'])): ?><?= $this->ui('alert', ['kind' => 'error', 'text' => $errors['form']]) ?><?php endif; ?>
+    <?php if (count($errors) > 0 && empty($errors['form'])): ?><?= $this->ui('alert', ['kind' => 'error', 'text' => 'Le formulaire contient des erreurs. Corrigez les champs indiqués.']) ?><?php endif; ?>
+    <form class="card" method="post" action="<?= $e($action) ?>" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= $e($csrf_token ?? '') ?>">
+        <div class="form-grid">
+            <div class="field<?= !empty($errors['client_id']) ? ' has-error' : '' ?>">
+                <label for="f-client_id">Adhérent *</label>
+                <select class="select" id="f-client_id" name="client_id" required>
+                    <option value="">Sélectionner un adhérent</option>
+                    <?php foreach ($clients as $client): ?>
+                        <?php $clientId = (string) $client['id']; ?>
+                        <option value="<?= $e($clientId) ?>"<?= ($old['client_id'] ?? '') === $clientId ? ' selected' : '' ?>>
+                            <?= $e(trim($client['prenom'] . ' ' . $client['nom'])) ?> · <?= $e($client['emprunts']) ?> emprunt(s) en cours
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (!empty($errors['client_id'])): ?><span class="field-error"><?= $e($errors['client_id']) ?></span><?php endif; ?>
             </div>
-            <div class="card">
-                <h3>Ajouter des livres</h3>
-                <?= $this->ui('field', ['name' => 'search', 'label' => 'Rechercher un livre', 'opts' => ['value' => $search ?? 'Hugo']]) ?>
-                <?php foreach ($results as $r): ?>
-                    <div class="pick">
-                        <div><?= $e($r['title']) ?><small><?= $e($r['author']) ?> · <?= $e($r['available']) ?> disponible<?= $r['available'] > 1 ? 's' : '' ?></small></div>
-                        <div class="right">
-                            <?= $this->ui('badge', ['text' => $r['available'] > 0 ? 'Disponible' : 'Indisponible', 'kind' => $r['available'] > 0 ? 'success' : 'danger']) ?>
-                            <button class="btn<?= $r['available'] == 0 ? ' is-disabled' : '' ?>" type="submit" name="add" value="<?= $e($r['id']) ?>"<?= $r['available'] == 0 ? ' disabled' : '' ?>>Ajouter</button>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-                <p class="section-label">Livres sélectionnés (<?= count($selected) ?>)</p>
-                <?php foreach ($selected as $s): ?>
-                    <div class="picked"><span><?= $e($s['title']) ?></span><button class="btn btn-link" type="submit" name="remove" value="<?= $e($s['id']) ?>">Retirer</button><input type="hidden" name="books[]" value="<?= $e($s['id']) ?>"></div>
-                <?php endforeach; ?>
-            </div>
+            <?= $this->ui('field', ['name' => 'loan_date', 'label' => "Date d'emprunt", 'opts' => ['type' => 'date', 'value' => $old['loan_date'] ?? '', 'required' => true, 'error' => $errors['loan_date'] ?? null]]) ?>
+            <?= $this->ui('field', ['name' => 'due_date', 'label' => 'Retour prévu', 'opts' => ['type' => 'date', 'value' => $old['due_date'] ?? '', 'required' => true, 'error' => $errors['due_date'] ?? null, 'hint' => 'Par défaut : 14 jours après la date d’emprunt.']]) ?>
         </div>
+        <h2 class="mb" style="margin-top:24px">Livres disponibles</h2>
+        <?php if (!empty($errors['books'])): ?><p class="field-error"><?= $e($errors['books']) ?></p><?php endif; ?>
+        <?php if ($books): ?>
+            <div class="grid grid-1-2">
+                <?php foreach ($books as $book): ?>
+                    <?php $bookId = (int) $book['id']; ?>
+                    <label class="pick">
+                        <span><strong><?= $e($book['titre']) ?></strong><small><?= $e($book['auteur']) ?> · <?= $e($book['disponible']) ?> disponible(s)</small></span>
+                        <input type="checkbox" name="books[]" value="<?= $e($bookId) ?>"<?= in_array($bookId, $selectedBooks, true) ? ' checked' : '' ?>>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <p class="muted">Aucun livre n'est disponible pour le moment.</p>
+        <?php endif; ?>
+        <?php if (!$clients): ?>
+            <p class="muted">Créez d'abord un adhérent pour pouvoir enregistrer un emprunt.</p>
+        <?php endif; ?>
         <div class="page-actions" style="justify-content:flex-end;margin-top:20px">
-            <a class="btn" href="<?= $e($base_url) ?>emprunts/nouveau?step=<?= max($step - 1, 1) ?>">← Étape précédente</a>
-            <button class="btn btn-primary" type="submit" name="next" value="1" data-submit>Continuer</button>
+            <a class="btn" href="<?= $e($base_url) ?><?= $editing ? 'emprunts/' . $e($loan['id'] ?? '') : 'emprunts' ?>">Annuler</a>
+            <button class="btn btn-primary" type="submit"<?= !$clients || !$books ? ' disabled' : '' ?>><?= $editing ? 'Enregistrer les modifications' : 'Enregistrer l’emprunt' ?></button>
         </div>
     </form>
