@@ -13,7 +13,7 @@ $this->start('crumbs'); ?>Accueil / Emprunts<?php $this->stop();
     <form class="filters" method="get" action="<?= $e($base_url) ?>emprunts">
         <div class="field grow"><label for="q">Rechercher</label><input class="input" id="q" name="q" value="<?= $e($filters['q'] ?? '') ?>" placeholder="Adhérent ou livre"></div>
         <?= $this->ui('field', ['name' => 'status', 'label' => 'Statut', 'opts' => ['options' => ['' => 'Tous', 'running' => 'En cours', 'late' => 'En retard', 'returned' => 'Rendus'], 'value' => $filters['status'] ?? '']]) ?>
-        <?= $this->ui('field', ['name' => 'period', 'label' => 'Période', 'opts' => ['options' => ['7' => '7 derniers jours', '30' => '30 derniers jours', '365' => '12 derniers mois'], 'value' => $filters['period'] ?? '30']]) ?>
+        <?= $this->ui('field', ['name' => 'period', 'label' => 'Période', 'opts' => ['options' => ['all' => 'Tous', '7' => '7 derniers jours', '30' => '30 derniers jours', '365' => '12 derniers mois'], 'value' => $filters['period'] ?? '30']]) ?>
         <?= $this->ui('filters_actions', ['reset_url' => $base_url . 'emprunts']) ?>
     </form>
     <div class="table-wrap"><table>

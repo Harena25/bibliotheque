@@ -40,9 +40,9 @@ class EmpruntController
             ? (string) $query['status']
             : '';
         $period = in_array($query['period'] ?? '30', ['7', '30', '365'], true)
-            ? (string) ($query['period'] ?? '30')
+            ? (string) ($query['period'] ?? 'all')
             : '30';
-        $dateFrom = (new DateTimeImmutable('today'))->modify('-' . $period . ' days')->format('Y-m-d');
+        $dateFrom = ($period != 'all') ? (new DateTimeImmutable('today'))->modify('-' . $period . ' days')->format('Y-m-d') : $period;
         $emprunts = new Emprunt($this->db);
         $total = $emprunts->countListing($search, $status, $dateFrom);
         $pager = new Paginator($total, (int) ($query['page'] ?? 1), self::PER_PAGE);

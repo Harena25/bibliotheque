@@ -304,7 +304,7 @@ class Emprunt extends ActiveRecord
         } elseif ($status === 'returned') {
             $where .= ' AND e.date_retour IS NOT NULL';
         }
-        if ($dateFrom !== '') {
+        if ($dateFrom !== '' && $dateFrom != 'all') {
             $where .= ' AND e.date_creation >= :date_from';
         }
 
@@ -319,7 +319,7 @@ class Emprunt extends ActiveRecord
             $stmt->bindValue(':search_prenom', $pattern, PDO::PARAM_STR);
             $stmt->bindValue(':search_title', $pattern, PDO::PARAM_STR);
         }
-        if ($dateFrom !== '') {
+        if ($dateFrom !== '' && $dateFrom != 'all') {
             $stmt->bindValue(':date_from', $dateFrom, PDO::PARAM_STR);
         }
     }
