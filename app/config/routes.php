@@ -11,6 +11,7 @@
 use App\Controller\AdherentController;
 use App\Controller\HomeController;
 use App\Controller\HelloController;
+use App\Controller\LivreController;
 use App\Controller\PostController;
 use App\Controller\UtilisateurController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -44,6 +45,16 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/@id:[0-9]+/modifier', [AdherentController::class, 'edit']);
         $router->post('/@id:[0-9]+/modifier', [AdherentController::class, 'update']);
         $router->post('/@id:[0-9]+/supprimer', [AdherentController::class, 'delete']);
+    });
+
+    $router->group('/livres', function (Router $router) {
+        $router->get('', [LivreController::class, 'index']);
+        $router->get('/nouveau', [LivreController::class, 'create']);
+        $router->post('/nouveau', [LivreController::class, 'store']);
+        $router->get('/@id:[0-9]+', [LivreController::class, 'show']);
+        $router->get('/@id:[0-9]+/modifier', [LivreController::class, 'edit']);
+        $router->post('/@id:[0-9]+/modifier', [LivreController::class, 'update']);
+        $router->post('/@id:[0-9]+/supprimer', [LivreController::class, 'delete']);
     });
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
